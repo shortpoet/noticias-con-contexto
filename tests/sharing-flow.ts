@@ -96,7 +96,7 @@ export async function checkGroupExchange(
   await expect(owner.locator(".received")).toContainText("Comparar opiniones");
   await replace.click();
   await expect(owner.getByText("Colección cifrada enviada.")).toBeVisible();
-  await owner.getByRole("button", { name: "Descartar", exact: true }).click();
+  await expect(owner.locator(".received")).toHaveCount(0);
   const current = await driver.group(groupId);
   expect(current.collections).toHaveLength(1);
   const [updated] = current.collections;

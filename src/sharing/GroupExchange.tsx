@@ -19,7 +19,13 @@ export function GroupExchange({
   checkSelection,
   review,
   account,
-}: ExchangeProps & { account: SharingAccount }) {
+  onAccountChecked,
+  onReplaced,
+}: ExchangeProps & {
+  account: SharingAccount;
+  onAccountChecked: () => void;
+  onReplaced: () => void;
+}) {
   const { busy, error, run } = useOperation();
   const [session, setSession] =
     useState<Awaited<ReturnType<SharingAccount["session"]>>>(null);
@@ -45,6 +51,7 @@ export function GroupExchange({
     )
       throw new Error("Own key changed");
     setSession(current);
+    onAccountChecked();
   }
   async function load(id: string) {
     clearGroup();
@@ -63,6 +70,7 @@ export function GroupExchange({
         checkSelection,
         previous,
       );
+      if (previous) onReplaced();
       clearGroup();
       setSent(true);
     }, failed);

@@ -79,6 +79,9 @@ function Exchange({
     sender: Contact;
     library: Collection[];
   } | null>(null);
+  function clearGroupPreview() {
+    setIncoming((previous) => (previous?.origin === "group" ? null : previous));
+  }
   const [error, setError] = useState(false);
   const failure = es
     ? "Revisa las colecciones y el espacio del navegador. Vuelve a cargar la página."
@@ -88,10 +91,7 @@ function Exchange({
       account?.subscribe(() => {
         revision.current++;
         setGeneration(revision.current);
-        setPublicationFailed(false);
-        setIncoming((previous) =>
-          previous?.origin === "group" ? null : previous,
-        );
+        clearGroupPreview();
       }),
     [account],
   );
@@ -155,6 +155,8 @@ function Exchange({
           {...exchange}
           review={reviewer("group")}
           account={withPublicationFeedback(account)}
+          onAccountChecked={() => setPublicationFailed(false)}
+          onReplaced={clearGroupPreview}
         />
       )}
       {publicationFailed && (
