@@ -52,6 +52,8 @@ This step runs after: the development hostname and certificate are active. Use t
 
 Expect the homepage and service worker to match the local build byte for byte, security headers to be present, the standalone HTML to return 404 and the anonymous session to return uncached JSON `null`. Check the offline restart in a browser separately.
 
+The anonymous session returns before querying D1. It cannot confirm database access or migrations. The authenticated sharing check below exercises D1 reads and writes for accounts, membership and encrypted collections.
+
 ```sh
 npm run delivery -- verify
 ```
