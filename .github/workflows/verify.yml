@@ -35,9 +35,13 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm audit
       - run: npm run test:packages
+      - run: npm run test:feed
       - run: npm run build
       - run: npm run portable
       - run: npm exec -- wrangler deploy --dry-run
+      - run: node --test scripts/development/target.test.mjs
+      - run: npm run delivery -- dry-run
+      - run: npm run delivery -- smoke
       - if: runner.os == 'Linux'
         run: npm exec -- playwright install-deps chromium webkit
       - run: npm exec -- playwright install --only-shell chromium webkit
