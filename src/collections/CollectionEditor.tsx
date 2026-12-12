@@ -1,3 +1,4 @@
+import { toggleSelection } from "../toggleSelection";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { type Item, type Language } from "../catalog";
@@ -15,12 +16,6 @@ interface EditorProps {
   lang: Language;
   names: string[];
   save: (collection: Collection) => void;
-}
-
-function toggle<T extends string>(values: T[], value: T) {
-  return values.includes(value)
-    ? values.filter((item) => item !== value)
-    : [...values, value];
 }
 
 export default function CollectionEditor({
@@ -119,7 +114,10 @@ export default function CollectionEditor({
                   type="checkbox"
                   checked={draft.items.includes(item.id)}
                   onChange={() =>
-                    setDraft({ ...draft, items: toggle(draft.items, item.id) })
+                    setDraft({
+                      ...draft,
+                      items: toggleSelection(draft.items, item.id),
+                    })
                   }
                 />
                 {item[lang].title}
@@ -140,7 +138,10 @@ export default function CollectionEditor({
                   type="checkbox"
                   checked={draft.guides.includes(id)}
                   onChange={() =>
-                    setDraft({ ...draft, guides: toggle(draft.guides, id) })
+                    setDraft({
+                      ...draft,
+                      guides: toggleSelection(draft.guides, id),
+                    })
                   }
                 />
                 {templates[id][lang].title}

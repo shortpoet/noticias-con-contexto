@@ -1,3 +1,4 @@
+import { downloadJson } from "../downloadJson";
 import { z } from "zod";
 import { itemId, type Item } from "../catalog";
 import { guideIds } from "@shortpoet/question-guides";
@@ -67,11 +68,5 @@ export function previewSelection(data: Selection, catalog: Item[]) {
 }
 
 export function downloadSelection(preview: string) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob([preview], { type: "application/json" }),
-  );
-  link.download = "coleccion.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  downloadJson(preview, "coleccion.json");
 }

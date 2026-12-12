@@ -1,3 +1,4 @@
+import { toggleSelection } from "./toggleSelection";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -82,9 +83,7 @@ function Reader() {
   }, [lang, profile.size]);
   function toggle(id: string) {
     update({
-      saved: saved.includes(id)
-        ? saved.filter((key) => key !== id)
-        : [...saved, id],
+      saved: toggleSelection(saved, id),
     });
   }
   const actions = { lang, saved, toggle, open: setActive };
@@ -99,9 +98,11 @@ function Reader() {
     consultar: "",
     colecciones: es ? "Colecciones" : "Collections",
   };
+  const matchesTopic = (item: Item) => profile.topics.includes(item.topic);
   const stories = items.filter(
-    (item) => item.kind === "story" && profile.topics.includes(item.topic),
+    (item) => item.kind === "story" && matchesTopic(item),
   );
+  const featuredVideos = videos.filter(matchesTopic).slice(0, 3);
   const bookmarks = items.filter((item) => saved.includes(item.id));
   const label = es ? "Preferencias" : "Preferences";
   return (
@@ -205,7 +206,7 @@ function Reader() {
                           <ArrowRight size={18} />
                         </a>
                       </div>
-                      <Stories items={videos.slice(0, 3)} actions={actions} />
+                      <Stories items={featuredVideos} actions={actions} />
                     </aside>
                   </div>
                 )}

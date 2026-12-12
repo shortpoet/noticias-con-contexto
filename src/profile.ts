@@ -1,3 +1,4 @@
+import { downloadJson } from "./downloadJson";
 import { useState } from "react";
 import { z } from "zod";
 import { itemId, topics } from "./catalog";
@@ -47,12 +48,5 @@ export async function readBackup(file: File) {
   return profileSchema.parse(JSON.parse(await file.text()));
 }
 export function saveBackup(profile: Profile) {
-  const link = document.createElement("a");
-  const data = new Blob([JSON.stringify(profile, null, 2)], {
-    type: "application/json",
-  });
-  link.href = URL.createObjectURL(data);
-  link.download = "noticias.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  downloadJson(JSON.stringify(profile, null, 2), "noticias.json");
 }

@@ -47,6 +47,10 @@ test("read, save and customize a local edition across offline restarts", async (
   await dialog.getByText("English").click();
   await dialog.getByText("Save changes").click();
   await expect(page.locator(".lead")).toContainText("butterflies");
+  await expect(page.locator(".video-column .story")).toHaveCount(3);
+  await expect(page.locator(".video-column")).not.toContainText(
+    "glass shatter",
+  );
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.context().setOffline(true);
   const offline = await page.reload();

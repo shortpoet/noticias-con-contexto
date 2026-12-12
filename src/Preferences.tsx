@@ -1,3 +1,4 @@
+import { toggleSelection } from "./toggleSelection";
 import { useState } from "react";
 import { Download, Upload, Check } from "lucide-react";
 import { topicNames, topics } from "./catalog";
@@ -74,9 +75,7 @@ export function Preferences({
           <div className="choices">
             {topics.map((topic) => {
               const active = draft.topics.includes(topic);
-              const next = active
-                ? draft.topics.filter((t) => t !== topic)
-                : [...draft.topics, topic];
+              const next = toggleSelection(draft.topics, topic);
               return (
                 <button
                   key={topic}
