@@ -6,12 +6,13 @@ export const maxMegabytes = 5;
 export const maxCharacters = 16_000;
 
 export type FileIssue = "format" | "large" | "long" | "scan" | "unreadable";
-type TextResult = { text: string } | { issue: FileIssue };
+type TextResult =
+  { text: string; skippedPages: number[] } | { issue: FileIssue };
 
-function checkText(text: string): TextResult {
+function checkText(text: string, skippedPages: number[]): TextResult {
   if (text.length > maxCharacters) return { issue: "long" };
   if (!text.trim() || text.includes("\u0000")) return { issue: "unreadable" };
-  return { text: text.trim() };
+  return { text: text.trim(), skippedPages };
 }
 
 async function readPdf(bytes: ArrayBuffer): Promise<TextResult> {
@@ -51,6 +52,7 @@ async function extractText(bytes: ArrayBuffer): Promise<TextResult> {
     const document = await request.promise;
     if (document.numPages > maxPages) return { issue: "large" };
     let text = "";
+    const skippedPages: number[] = [];
     for (let number = 1; number <= document.numPages; number++) {
       const page = await document.getPage(number);
       const content = await page.getTextContent();
@@ -60,12 +62,13 @@ async function extractText(bytes: ArrayBuffer): Promise<TextResult> {
         )
         .join("")
         .trim();
-      if (!lines) return { issue: "scan" };
-      text += lines + "\n\n";
+      if (!lines) skippedPages.push(number);
+      else text += lines + "\n\n";
       if (text.trimEnd().length > maxCharacters) return { issue: "long" };
       page.cleanup();
     }
-    return checkText(text.trimEnd());
+    if (!text) return { issue: "scan" };
+    return checkText(text.trimEnd(), skippedPages);
   } finally {
     await request.destroy();
   }
@@ -77,7 +80,7 @@ export async function readDocument(file: File): Promise<TextResult> {
     const name = file.name.toLowerCase();
     if (name.endsWith(".txt")) {
       const decoder = new TextDecoder("utf-8", { fatal: true });
-      return checkText(decoder.decode(await file.arrayBuffer()));
+      return checkText(decoder.decode(await file.arrayBuffer()), []);
     }
     if (name.endsWith(".pdf")) return await readPdf(await file.arrayBuffer());
     return { issue: "format" };

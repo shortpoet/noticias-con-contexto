@@ -15,9 +15,11 @@ const languages: Language[] = ["es", "en"];
 for (const lang of languages) {
   for (const id of guideIds) {
     const result = composePrompt(id, lang, "  QUESTION ", " EXCERPT ");
+    const heading =
+      lang === "es" ? "Fragmento del documento" : "Document excerpt";
     if (
       !result.startsWith(templates[id][lang].instructions) ||
-      !result.endsWith("QUESTION\n\nEXCERPT")
+      !result.endsWith(`QUESTION\n\n${heading}\nEXCERPT`)
     ) {
       throw new Error("Unexpected guide output for " + id + " in " + lang);
     }

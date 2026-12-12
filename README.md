@@ -9,7 +9,7 @@ La portada muestra hasta cuatro titulares en español según tus intereses. La f
 ## Cómo usarlo
 
 - **Portada** permite abrir una historia, consultar su fuente y guardarla. En **Preferencias** puedes elegir los temas, el idioma y el tamaño del texto.
-- **Consultar** prepara una pregunta editable. Puedes añadir un TXT o un PDF con texto. Comprueba las cifras y quita los datos privados antes de copiar. Tú decides si lo pegas en otro servicio.
+- **Consultar** prepara una pregunta editable. Puedes añadir un TXT o un PDF con texto. Si hay páginas sin texto legible, revisa el aviso de páginas omitidas y comprueba el original. Comprueba las cifras y quita los datos privados antes de copiar. Tú decides si lo pegas en otro servicio.
 - **Colecciones** agrupa lecturas, vídeos y guías. Al exportar, revisa la selección. El archivo es legible y puede revelar tus intereses. Solo se puede importar en una edición que conozca todos los elementos.
 
 El navegador guarda los ajustes, favoritos y colecciones en este dispositivo. Borrar sus datos elimina estos elementos. La copia de preferencias incluye los favoritos. Cada colección se exporta aparte. Los borradores se pierden al salir de Consultar.
@@ -30,6 +30,8 @@ Use Node.js 26.13.0 and npm from the project root.
 npm ci --ignore-scripts
 npm run build
 ```
+
+Run `npm test -- --browser chromium` or `npm test -- --browser webkit` to build and check the current edition. After a build, `npm run test:built -- --browser chromium` checks that exact output without rebuilding.
 
 For a new edition, run `npm run refresh` with network access. Review the changes to [the headline snapshot](public/headlines.json), then run `npm run build`. Refresh replaces the snapshot only after both sources validate. A failed refresh leaves the previous copy available. The command makes no commits or deployments. Run `npm run portable` to rebuild just the copy in `.kept/`. The [source notes](docs/sources.md) explain credits, dates and retention.
 

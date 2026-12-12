@@ -46,5 +46,5 @@ jobs:
         run: npm exec -- playwright install-deps chromium webkit
       - run: npm exec -- playwright install --only-shell chromium webkit
       - run: npm run test:account
-      - run: npm test -- --browser chromium
-      - run: npm test -- --browser webkit
+      - run: npm run test:built -- --browser chromium
+      - run: npm run test:built -- --browser webkit

@@ -15,7 +15,9 @@
     "refresh": "node scripts/refresh.mjs",
     "test:feed": "node --test tests/feed.fixture.mjs",
     "preview": "vite preview --host 127.0.0.1",
+    "pretest": "npm run build",
     "test": "playwright test",
+    "test:built": "playwright test",
     "portable": "npm run packages && node scripts/portable.mjs",
     "test:account": "playwright test --config account-tests/playwright.config.ts",
     "delivery": "node scripts/development/delivery.mjs"

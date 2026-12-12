@@ -106,11 +106,14 @@ export function composePrompt(
   question: string,
   excerpt: string,
 ) {
+  const documentText = excerpt.trim();
+  const heading =
+    lang === "es" ? "Fragmento del documento" : "Document excerpt";
   return [
     templates[guide][lang].instructions,
     common[lang],
     question.trim(),
-    excerpt.trim(),
+    documentText ? heading + "\n" + documentText : "",
   ]
     .filter(Boolean)
     .join("\n\n");

@@ -31,7 +31,9 @@ export const copy = {
     large:
       "El documento supera el tamaño o el número de páginas admitido. Pega solo el fragmento que necesitas.",
     long: `El texto supera los ${maxCharacters.toLocaleString("es-ES")} caracteres. Pega solo el fragmento que necesitas.`,
-    scan: "Hay páginas sin texto legible. Esta guía no lee escaneos ni fotos. Escribe la parte que quieres consultar.",
+    skipped:
+      "Falta texto de estas páginas. Comprueba el original antes de copiar la consulta. Páginas omitidas",
+    scan: "No hay texto legible. Esta guía no lee escaneos ni fotos. Escribe la parte que quieres consultar.",
     unreadable:
       "No se pudo leer este archivo. Prueba con un PDF sin contraseña o un TXT en UTF-8.",
   },
@@ -65,7 +67,9 @@ export const copy = {
     large:
       "The file exceeds the size or page limit. Paste just the part you need.",
     long: `The text exceeds ${maxCharacters.toLocaleString("en-US")} characters. Paste just the part you need.`,
-    scan: "Some pages contain no readable text. This guide cannot read scans or photos. Type the part you want to ask about.",
+    skipped:
+      "Some text may be missing. Check the original before copying your question. Pages skipped",
+    scan: "No readable text found. This guide cannot read scans or photos. Type the part you want to ask about.",
     unreadable:
       "The file could not be read. Try an unprotected PDF or a UTF-8 text file.",
   },

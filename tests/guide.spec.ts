@@ -6,10 +6,11 @@ function syntheticPdf() {
   const stream = "BT /F1 14 Tf 32 700 Td (Presupuesto LUNA482) Tj ET\n";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Pages /Kids [6 0 R 3 0 R] /Count 2 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     `<< /Length ${stream.length} >>\nstream\n${stream}endstream`,
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << >> >>",
   ];
   let pdf = "%PDF-1.4\n";
   let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
@@ -78,9 +79,14 @@ for (const mode of ["hosted", "portable"]) {
         buffer: syntheticPdf(),
       });
       await expect(page.locator("#guide-excerpt")).toHaveValue(/LUNA482/);
+      await expect(page.locator("#guide-check")).toContainText(
+        "Páginas omitidas 1.",
+      );
       await page.getByRole("button", { name: "Preparar mi consulta" }).click();
       const preview = page.locator("#guide-preview");
-      await expect(preview).toHaveValue(/LUNA482/);
+      await expect(preview).toHaveValue(
+        /Fragmento del documento\nPresupuesto LUNA482/,
+      );
       await preview.fill("Presupuesto sin identificadores");
       await page.getByText("Volver al borrador").click();
       await page.getByRole("button", { name: "Preparar mi consulta" }).click();
