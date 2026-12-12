@@ -1,0 +1,29 @@
+{
+  "name": "@shortpoet/contact-verification",
+  "description": "Verify pinned OpenPGP contacts and exchange signed encrypted messages",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/contacts.d.ts",
+      "import": "./dist/contacts.js"
+    }
+  },
+  "files": [
+    "dist/contacts.js",
+    "dist/contacts.d.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "openpgp": "6.3.3"
+  },
+  "devDependencies": {
+    "@openpgp/web-stream-tools": "0.3.1",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

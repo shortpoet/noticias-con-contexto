@@ -68,6 +68,10 @@ function groupPath(id: string) {
   return "groups/" + z.uuid().parse(id);
 }
 export const account = {
+  subscribe(invalidate: () => void) {
+    window.addEventListener(accountChange, invalidate);
+    return () => window.removeEventListener(accountChange, invalidate);
+  },
   session: () => request("session", session.nullable()),
   async register() {
     const optionsJSON = await request("register/options", registration, {});
@@ -83,7 +87,11 @@ export const account = {
     await change("logout", z.null(), {});
   },
   setPublicKey: async (publicKey: string) => {
-    await change("key", z.null(), { publicKey });
+    try {
+      await request("key", z.null(), { publicKey });
+    } finally {
+      window.dispatchEvent(new Event(accountChange));
+    }
   },
   create: () => change("groups", groupRef, {}),
   group: (id: string) => request(groupPath(id), group),

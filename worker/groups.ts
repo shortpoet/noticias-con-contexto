@@ -50,11 +50,15 @@ async function setKey(db: Database, token: string, body: unknown) {
   const key = await publicMaterial(input.publicKey);
   const change = await db
     .prepare(
-      `UPDATE accounts SET publicKey=?2,fingerprint=?3,encryptionId=?4 WHERE id=(${activeUser}) RETURNING id`,
+      `UPDATE accounts SET publicKey=?2,fingerprint=?3,encryptionId=?4 WHERE id=(${activeUser}) AND publicKey IS NULL RETURNING id`,
     )
     .bind(token, key.publicKey, key.fingerprint, key.encryptionId)
     .first();
-  requireValue(change, 401);
+  if (!change) {
+    const user = await db.prepare(activeUser).bind(token).first();
+    requireValue(user, 401);
+    throw new Rejection(409);
+  }
   return json(null);
 }
 

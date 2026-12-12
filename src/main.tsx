@@ -21,14 +21,12 @@ import { questionFor, StoryDetail, Stories } from "./Stories";
 import Guides from "./guides/Guides";
 import type { Guide } from "@shortpoet/question-guides";
 import Collections from "./collections/Collections";
+import { SharingPanel } from "./sharing/SharingPanel";
 
-const Account =
+const GroupSharing =
   import.meta.env.MODE === "portable"
     ? null
-    : lazy(async () => {
-        const { AccountPanel } = await import("./account/AccountPanel");
-        return { default: AccountPanel };
-      });
+    : lazy(() => import("./GroupSharing"));
 
 const sections = [
   { id: "portada", es: "Portada", en: "Home", icon: BookOpen },
@@ -274,7 +272,10 @@ function Reader() {
                     }}
                   />
                 )}
-                {section === "colecciones" && Account && (
+                {section === "colecciones" && !GroupSharing && (
+                  <SharingPanel lang={lang} items={items} />
+                )}
+                {section === "colecciones" && GroupSharing && (
                   <Suspense
                     fallback={
                       <p role="status">
@@ -282,7 +283,7 @@ function Reader() {
                       </p>
                     }
                   >
-                    <Account lang={lang} />
+                    <GroupSharing lang={lang} items={items} />
                   </Suspense>
                 )}
                 {section === "guardados" && (

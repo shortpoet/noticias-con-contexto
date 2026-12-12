@@ -33,11 +33,25 @@ export function loadCollections(): Collection[] | null {
   }
 }
 
+const libraryChange = "collectionchange";
+export function observeCollections(invalidate: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key === null || event.key === storageKey) invalidate();
+  }
+  window.addEventListener(libraryChange, invalidate);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(libraryChange, invalidate);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 export function saveCollections(previous: Collection[], next: Collection[]) {
   const current = loadCollections();
   if (JSON.stringify(current) !== JSON.stringify(previous)) return "changed";
   try {
     localStorage.setItem(storageKey, JSON.stringify(library.parse(next)));
+    window.dispatchEvent(new Event(libraryChange));
     return "saved";
   } catch {
     return "failed";
