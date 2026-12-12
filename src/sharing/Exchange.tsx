@@ -156,7 +156,7 @@ function Exchange({
           review={reviewer("group")}
           account={withPublicationFeedback(account)}
           onAccountChecked={() => setPublicationFailed(false)}
-          onReplaced={clearGroupPreview}
+          clearGroupPreview={clearGroupPreview}
         />
       )}
       {publicationFailed && (

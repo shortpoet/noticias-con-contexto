@@ -77,7 +77,8 @@ export async function checkGroupExchange(
   await expect(reader.locator(".received")).toContainText("Comparar opiniones");
 
   const driver = accountDriver(reader);
-  const [original] = (await driver.group(groupId)).collections;
+  const initial = await driver.group(groupId);
+  const [original] = initial.collections;
   if (!original) throw new Error("Missing signed collection");
   expect(original.version).toBe(1);
   await owner.locator("summary").filter({ hasText: "Local fixture" }).click();
@@ -114,10 +115,19 @@ export async function checkGroupExchange(
     ).toBeVisible();
     await expect(reader.locator(".received")).toHaveCount(0);
   }
+  await expect(reader.locator(".received")).toContainText("Comparar opiniones");
+  await recipient.group.click();
+  await expect(open).toContainText("v2");
+  await expect(reader.locator(".received")).toHaveCount(0);
+
+  const route = "/api/groups/" + groupId;
+  await reader.route(route, (request) => request.fulfill({ json: initial }), {
+    times: 1,
+  });
+  await recipient.group.click();
   await expect(open).toContainText("v1");
   await expectRejected();
 
-  const route = "/api/groups/" + groupId;
   await reader.route(route, (request) =>
     request.fulfill({
       json: {

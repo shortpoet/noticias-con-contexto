@@ -20,11 +20,11 @@ export function GroupExchange({
   review,
   account,
   onAccountChecked,
-  onReplaced,
+  clearGroupPreview,
 }: ExchangeProps & {
   account: SharingAccount;
   onAccountChecked: () => void;
-  onReplaced: () => void;
+  clearGroupPreview: () => void;
 }) {
   const { busy, error, run } = useOperation();
   const [session, setSession] =
@@ -55,6 +55,7 @@ export function GroupExchange({
   }
   async function load(id: string) {
     clearGroup();
+    clearGroupPreview();
     if (!session) throw new Error("Missing account");
     setRoster(await loadRoster(account, id, session.userId, identity));
   }
@@ -70,7 +71,7 @@ export function GroupExchange({
         checkSelection,
         previous,
       );
-      if (previous) onReplaced();
+      if (previous) clearGroupPreview();
       clearGroup();
       setSent(true);
     }, failed);
