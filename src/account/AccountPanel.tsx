@@ -81,7 +81,16 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
 function AccountSession({ lang }: { lang: "es" | "en" }) {
   const t = labels[lang];
   const [session, setSession] = useState<Session | null>(null);
-  const [group, setGroup] = useState<Group | null>(null);
+  const keyRevision = useSyncExternalStore(
+    account.subscribe,
+    account.keyRevision,
+  );
+  const [roster, setRoster] = useState<{
+    group: Group;
+    keyRevision: number;
+  } | null>(null);
+  const group = roster?.keyRevision === keyRevision ? roster.group : null;
+  const staleGroupId = group ? undefined : roster?.group.id;
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
@@ -94,11 +103,11 @@ function AccountSession({ lang }: { lang: "es" | "en" }) {
     (member) => member.role === "owner",
   ).length;
   async function refresh(id?: string) {
-    setGroup(null);
+    setRoster(null);
     const current = await account.session();
     setSession(current);
     if (id && current?.groups.some((g) => g.id === id))
-      setGroup(await account.group(id));
+      setRoster({ group: await account.group(id), keyRevision });
   }
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -109,7 +118,7 @@ function AccountSession({ lang }: { lang: "es" | "en" }) {
     } catch (reason) {
       if (reason instanceof AccountError && reason.status === 401) {
         setSession(null);
-        setGroup(null);
+        setRoster(null);
         setError(t.expired);
       } else setError(reason instanceof TypeError ? t.unavailable : t.failed);
     } finally {
@@ -119,6 +128,9 @@ function AccountSession({ lang }: { lang: "es" | "en" }) {
   useEffect(() => {
     void run(() => refresh());
   }, []);
+  useEffect(() => {
+    if (staleGroupId && !busy) void run(() => refresh(staleGroupId));
+  }, [staleGroupId, busy]);
   function changeRole(id: string, userId: string, next: Role | null) {
     if (window.confirm(t.confirm))
       void run(async () => {

@@ -17,6 +17,7 @@ export type { Group, Role, Session, SharedCollection } from "./contracts";
 export const accountChange = "accountchange";
 const sessionChanges = new BroadcastChannel(accountChange);
 let sessionRevision = 0;
+let keyRevision = 0;
 let observedUserId: string | null | undefined;
 
 function invalidateGroups() {
@@ -110,6 +111,7 @@ export const account = {
     return () => window.removeEventListener(accountChange, invalidate);
   },
   sessionRevision: () => sessionRevision,
+  keyRevision: () => keyRevision,
   session: readSession,
   async register() {
     const optionsJSON = await request("register/options", registration, {});
@@ -126,6 +128,7 @@ export const account = {
     try {
       await request("key", z.null(), { publicKey });
     } finally {
+      keyRevision++;
       invalidateGroups();
     }
   },
