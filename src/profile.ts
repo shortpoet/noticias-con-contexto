@@ -4,12 +4,13 @@ import { z } from "zod";
 import { itemId, topics } from "./catalog";
 
 const storageKey = "local-reader-profile";
+export const maxBookmarks = 2000;
 const profileSchema = z.strictObject({
   version: z.literal(1),
   lang: z.enum(["es", "en"]),
   topics: z.array(z.enum(topics)).min(1).max(topics.length),
   size: z.enum(["normal", "large"]),
-  saved: z.array(itemId).max(2000),
+  saved: z.array(itemId).max(maxBookmarks),
 });
 export type Profile = z.infer<typeof profileSchema>;
 export const initialProfile: Profile = {
