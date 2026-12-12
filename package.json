@@ -10,6 +10,7 @@
     "packages": "npm run build --workspaces",
     "test:packages": "npm run packages && node scripts/check-guide-consumer.mjs",
     "dev": "npm run packages && vite --host 127.0.0.1",
+    "delivery": "node scripts/development/delivery.mjs",
     "check": "npm run packages && tsc --noEmit",
     "build": "npm run check && vite build && node scripts/cache-edition.mjs",
     "preview": "vite preview --host 127.0.0.1",

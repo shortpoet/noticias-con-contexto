@@ -7,7 +7,13 @@ import { edition } from "../src/catalog.ts";
 const output = new URL("../dist/", import.meta.url);
 const files = await readdir(output, { recursive: true, withFileTypes: true });
 const assets = files
-  .filter((file) => file.isFile() && !["_headers", "sw.js"].includes(file.name))
+  .filter(
+    (file) =>
+      file.isFile() &&
+      ![".assetsignore", "_headers", "sw.js", "Noticias.html"].includes(
+        file.name,
+      ),
+  )
   .map(
     (file) =>
       "/" +

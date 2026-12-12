@@ -1,0 +1,7 @@
+{
+  "zone": "marshmallowmeat.com",
+  "hostname": "noticias.marshmallowmeat.com",
+  "worker": "noticias-con-contexto-dev",
+  "database": "noticias-con-contexto-dev",
+  "smokePort": 4197
+}
