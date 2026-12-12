@@ -15,6 +15,27 @@ import {
 
 export type { Group, Role, Session, SharedCollection } from "./contracts";
 export const accountChange = "accountchange";
+const sessionChanges = new BroadcastChannel(accountChange);
+let sessionRevision = 0;
+let observedUserId: string | null | undefined;
+
+function invalidateGroups() {
+  window.dispatchEvent(new Event(accountChange));
+}
+
+function invalidateSession() {
+  observedUserId = undefined;
+  sessionRevision++;
+  invalidateGroups();
+}
+
+sessionChanges.onmessage = invalidateSession;
+
+function sessionChanged() {
+  invalidateSession();
+  sessionChanges.postMessage(null);
+}
+
 const ceremony = z.object({ challenge: z.base64url(), timeout: z.number() });
 const registration = ceremony.extend({
   rp: z.object({ id: z.string(), name: z.string() }),
@@ -56,12 +77,28 @@ async function request<T>(route: string, schema: z.ZodType<T>, data?: object) {
     init.body = JSON.stringify(data);
   }
   const response = await fetch("/api/" + route, init);
-  if (!response.ok) throw new AccountError(response.status);
+  if (!response.ok) {
+    if (response.status === 401 && observedUserId) sessionChanged();
+    throw new AccountError(response.status);
+  }
   return schema.parse(await response.json());
+}
+async function readSession() {
+  const revision = sessionRevision;
+  const current = await request("session", session.nullable());
+  if (revision !== sessionRevision) throw new Error("Session changed");
+  const next = current ? current.userId : null;
+  if (observedUserId !== undefined && observedUserId !== next) sessionChanged();
+  observedUserId = next;
+  return current;
+}
+async function changeSession(route: string, data: object) {
+  await request(route, z.null(), data);
+  sessionChanged();
 }
 async function change<T>(route: string, schema: z.ZodType<T>, data: object) {
   const result = await request(route, schema, data);
-  window.dispatchEvent(new Event(accountChange));
+  invalidateGroups();
   return result;
 }
 function groupPath(id: string) {
@@ -72,25 +109,24 @@ export const account = {
     window.addEventListener(accountChange, invalidate);
     return () => window.removeEventListener(accountChange, invalidate);
   },
-  session: () => request("session", session.nullable()),
+  sessionRevision: () => sessionRevision,
+  session: readSession,
   async register() {
     const optionsJSON = await request("register/options", registration, {});
     const credential = await startRegistration({ optionsJSON });
-    await change("register/verify", z.null(), credential);
+    await changeSession("register/verify", credential);
   },
   async login() {
     const optionsJSON = await request("login/options", authentication, {});
     const credential = await startAuthentication({ optionsJSON });
-    await change("login/verify", z.null(), credential);
+    await changeSession("login/verify", credential);
   },
-  logout: async () => {
-    await change("logout", z.null(), {});
-  },
+  logout: () => changeSession("logout", {}),
   setPublicKey: async (publicKey: string) => {
     try {
       await request("key", z.null(), { publicKey });
     } finally {
-      window.dispatchEvent(new Event(accountChange));
+      invalidateGroups();
     }
   },
   create: () => change("groups", groupRef, {}),

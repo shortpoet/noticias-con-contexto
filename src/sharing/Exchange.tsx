@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { SharingProps as Props } from "./SharingPanel";
+import type { SharingAccount, SharingProps as Props } from "./SharingPanel";
 import {
   generateIdentity,
   minimumPassphraseLength,
@@ -40,7 +40,21 @@ function Exchange({
   const [selected, setSelected] = useState<Collection | null>(null);
   const preview = selected ? previewSelection(selected.selection, items) : null;
   const [generation, setGeneration] = useState(0);
+  const [publicationFailed, setPublicationFailed] = useState(false);
   const revision = useRef(0);
+  function withPublicationFeedback(client: SharingAccount): SharingAccount {
+    return {
+      ...client,
+      async setPublicKey(publicKey) {
+        try {
+          await client.setPublicKey(publicKey);
+        } catch (reason) {
+          setPublicationFailed(true);
+          throw reason;
+        }
+      },
+    };
+  }
   function invalidateLibrary() {
     setSelected(null);
     setLibrary([]);
@@ -74,6 +88,7 @@ function Exchange({
       account?.subscribe(() => {
         revision.current++;
         setGeneration(revision.current);
+        setPublicationFailed(false);
         setIncoming((previous) =>
           previous?.origin === "group" ? null : previous,
         );
@@ -139,8 +154,15 @@ function Exchange({
           key={generation}
           {...exchange}
           review={reviewer("group")}
-          account={account}
+          account={withPublicationFeedback(account)}
         />
+      )}
+      {publicationFailed && (
+        <p role="alert">
+          {es
+            ? "No se pudo publicar la clave. Vuelve a consultar tu cuenta."
+            : "Could not publish the key. Check your account again."}
+        </p>
       )}
       {incoming && (
         <div className="received">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   account,
   AccountError,
@@ -70,6 +70,15 @@ const labels = {
 };
 
 export function AccountPanel({ lang }: { lang: "es" | "en" }) {
+  const revision = useSyncExternalStore(
+    account.subscribe,
+    account.sessionRevision,
+  );
+  if (location.protocol === "file:") return null;
+  return <AccountSession key={revision} lang={lang} />;
+}
+
+function AccountSession({ lang }: { lang: "es" | "en" }) {
   const t = labels[lang];
   const [session, setSession] = useState<Session | null>(null);
   const [group, setGroup] = useState<Group | null>(null);
@@ -108,10 +117,8 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
     }
   }
   useEffect(() => {
-    if (location.protocol === "file:") return;
     void run(() => refresh());
   }, []);
-  if (location.protocol === "file:") return null;
   function changeRole(id: string, userId: string, next: Role | null) {
     if (window.confirm(t.confirm))
       void run(async () => {
@@ -130,17 +137,7 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
               {t.you} · <code>{session.userId}</code>
             </p>
             <div className="choices">
-              <button
-                className="secondary"
-                onClick={() =>
-                  run(async () => {
-                    await account.logout();
-                    setSession(null);
-                    setGroup(null);
-                    setCode("");
-                  })
-                }
-              >
+              <button className="secondary" onClick={() => run(account.logout)}>
                 {t.logout}
               </button>
               <button
@@ -287,26 +284,10 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
           </>
         ) : (
           <div className="choices">
-            <button
-              className="primary"
-              onClick={() =>
-                run(async () => {
-                  await account.login();
-                  await refresh();
-                })
-              }
-            >
+            <button className="primary" onClick={() => run(account.login)}>
               {t.login}
             </button>
-            <button
-              className="secondary"
-              onClick={() =>
-                run(async () => {
-                  await account.register();
-                  await refresh();
-                })
-              }
-            >
+            <button className="secondary" onClick={() => run(account.register)}>
               {t.register}
             </button>
           </div>

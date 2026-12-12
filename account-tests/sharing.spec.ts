@@ -11,6 +11,14 @@ async function registerReader(page: Page) {
   return { driver, userId: session.userId };
 }
 
+async function expectGroupCleared(page: Page) {
+  await expect(page.getByText(/Recibirán una copia/)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /Abrir envío de|Abrir grupo ·/ }),
+  ).toHaveCount(0);
+  await expect(page.locator(".received")).toHaveCount(0);
+}
+
 test("two readers confirm keys and share a collection before access ends", async ({
   page,
   baseURL,
@@ -49,11 +57,28 @@ test("two readers confirm keys and share a collection before access ends", async
     await owner.driver.change(id, guest.userId, null);
     expect((await second.request.get("/api/groups/" + id)).status()).toBe(403);
     await guest.driver.logout();
-    await expect(second.locator(".received")).toHaveCount(0);
-    await expect(
-      second.getByRole("button", { name: /Abrir envío de/ }),
-    ).toHaveCount(0);
-    await owner.driver.logout();
+    await expectGroupCleared(second);
+    const otherTab = await page.context().newPage();
+    try {
+      await otherTab.goto("/#colecciones");
+      const fileContact = page.getByLabel("Nombre local del contacto");
+      await fileContact.fill("Contacto local");
+      await expect(page.getByText(/Recibirán una copia/)).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: /Abrir envío de/ }),
+      ).toBeVisible();
+      await expect(page.locator(".received")).toContainText(
+        "Comparar opiniones",
+      );
+      await accountDriver(otherTab).logout();
+      await expectGroupCleared(page);
+      await expect(
+        page.getByRole("button", { name: "Iniciar sesión" }),
+      ).toBeVisible();
+      await expect(fileContact).toHaveValue("Contacto local");
+    } finally {
+      await otherTab.close();
+    }
   } finally {
     await second.close();
   }
