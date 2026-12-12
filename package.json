@@ -17,7 +17,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
     "portable": "npm run packages && node scripts/portable.mjs",
-    "test:account": "playwright test --config account-tests/playwright.config.ts"
+    "test:account": "playwright test --config account-tests/playwright.config.ts",
+    "delivery": "node scripts/development/delivery.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

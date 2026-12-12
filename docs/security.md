@@ -14,7 +14,7 @@ A guide is a writing aid. It cannot establish that an answer is accurate or that
 
 ## Serving the edition
 
-Use a dedicated origin. Serve only the generated `dist/` directory with its [headers](../vite.config.ts). The [Workers configuration](../wrangler.jsonc) has no script entry, production route, preview address, database or telemetry binding. Platform request and security metadata can still exist. Verify account settings, processors, retention, costs and user notices before exposing a route. This project makes no compliance certification.
+Use a dedicated origin. The [static preview](../wrangler.jsonc) serves the generated `dist/` directory with its [headers](../vite.config.ts) and excludes the standalone HTML. The [development deployment](development.md) also runs a Worker for `/api/*` with its own D1 database. The browser service worker caches only the public edition. Platform request and security metadata can still exist. Verify account settings, processors, retention, costs and user notices before exposing a route. This project makes no compliance certification.
 
 The worker caches a full revision with SHA-256 subresource integrity checks. It requests the home page at its canonical path so an offline navigation receives a direct response. A failed installation leaves the previous worker in place. After a successful update, close all open reader tabs and reopen to use the new revision. Test offline reload after installation. Service worker storage is best effort.
 
