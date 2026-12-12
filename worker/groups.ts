@@ -66,9 +66,7 @@ async function create(db: Database, token: string) {
   const id = crypto.randomUUID();
   const [result] = await db.batch([
     db
-      .prepare(
-        `INSERT INTO households(id) SELECT ?2 WHERE EXISTS (${activeUser})`,
-      )
+      .prepare(`INSERT INTO groups(id) SELECT ?2 WHERE EXISTS (${activeUser})`)
       .bind(token, id),
     db
       .prepare(
@@ -86,7 +84,7 @@ async function inspect(db: Database, token: string, id: string) {
     Record<string, unknown>
   >([
     db
-      .prepare(`SELECT id,revision FROM households WHERE id=?2 AND ${allowed}`)
+      .prepare(`SELECT id,revision FROM groups WHERE id=?2 AND ${allowed}`)
       .bind(token, id),
     db
       .prepare(
@@ -160,7 +158,7 @@ async function save(db: Database, token: string, id: string, body: unknown) {
   const { results } = await db
     .prepare(
       `SELECT revision,encryptionId FROM memberships
-    JOIN households ON households.id=groupId JOIN accounts ON accounts.id=userId
+    JOIN groups ON groups.id=groupId JOIN accounts ON accounts.id=userId
     WHERE groupId=?2 AND ${writer}`,
     )
     .bind(token, id)
@@ -171,7 +169,7 @@ async function save(db: Database, token: string, id: string, body: unknown) {
     input.ciphertext,
     results.map((r) => r.encryptionId),
   );
-  const guard = `${writer} AND (SELECT revision FROM households WHERE id=?2)=?3`;
+  const guard = `${writer} AND (SELECT revision FROM groups WHERE id=?2)=?3`;
   const fields = "RETURNING id,version,senderId,ciphertext";
   const args = [token, id, input.revision, input.id, ciphertext];
   const statement =
@@ -185,8 +183,9 @@ async function save(db: Database, token: string, id: string, body: unknown) {
           .bind(...args)
       : db
           .prepare(
-            `UPDATE collections SET version=version+1,senderId=(${activeUser}),ciphertext=?5
-       WHERE groupId=?2 AND id=?4 AND version=?6 AND ${guard} ${fields}`,
+            `UPDATE collections SET version=version+1,ciphertext=?5
+       WHERE groupId=?2 AND id=?4 AND version=?6
+         AND senderId=(${activeUser}) AND ${guard} ${fields}`,
           )
           .bind(...args, input.version);
   return json(
