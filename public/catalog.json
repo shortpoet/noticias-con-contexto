@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "webb",
+      "kind": "story",
+      "topic": "science",
+      "source": "NASA",
+      "url": "https://ciencia.nasa.gov/universo/webb-de-la-nasa-revela-precipicios-cosmicos-y-paisajes-resplandecientes-de-nacimiento-estelar/",
+      "language": "es",
+      "published": "2022-07-12",
+      "duration": null,
+      "es": {
+        "title": "Las estrellas que nacen tras los riscos de Carina",
+        "summary": "Al mirar en infrarrojo, el telescopio James Webb descubrió estrellas recién nacidas detrás de una cortina de polvo.",
+        "context": "Lo que parece una cordillera es el borde de una cavidad en la nebulosa de Carina. La radiación y los vientos de estrellas muy calientes esculpieron ese perfil. Algunos picos miden unos siete años luz.",
+        "question": "¿Qué detalles de la imagen se perderían si solo pudiéramos ver la luz visible?"
+      },
+      "en": {
+        "title": "The stars being born behind Carina’s cosmic cliffs",
+        "summary": "Looking in infrared, the James Webb Space Telescope revealed newborn stars hidden behind a curtain of dust.",
+        "context": "What looks like a mountain range is the edge of a cavity in the Carina Nebula. Radiation and winds from extremely hot stars carved its outline. Some peaks are about seven light-years tall.",
+        "question": "Which details in this image would disappear if we could see only visible light?"
+      }
+    },
+    {
+      "id": "monarca",
+      "kind": "story",
+      "topic": "nature",
+      "source": "UNESCO",
+      "url": "https://whc.unesco.org/es/list/1290/",
+      "language": "es",
+      "published": null,
+      "duration": null,
+      "es": {
+        "title": "Un bosque de México se vuelve naranja cada otoño",
+        "summary": "Cada otoño, millones de mariposas monarca se concentran en pequeños rincones de una reserva de montaña en México.",
+        "context": "Juntas pueden llegar a doblar las ramas con su peso. En primavera empieza el viaje hacia el norte. Para cuando las monarca regresan desde Canadá, ya han pasado varias generaciones.",
+        "question": "¿Cómo encuentran el bosque las mariposas que nunca han estado allí?"
+      },
+      "en": {
+        "title": "The forest that turns orange with butterflies",
+        "summary": "Each autumn, millions of monarch butterflies gather in small pockets of forest in a Mexican mountain reserve.",
+        "context": "Their combined weight can bend the branches. The journey north begins in spring. By the time monarchs return from Canada, several generations have come and gone.",
+        "question": "How do butterflies that have never been there find their way back to the forest?"
+      }
+    },
+    {
+      "id": "silbo",
+      "kind": "story",
+      "topic": "culture",
+      "source": "La Gomera",
+      "url": "https://lagomera.travel/museos-y-visitas-de-interes/la-gomera/monumento-al-silbo-gomero/",
+      "language": "es",
+      "published": null,
+      "duration": null,
+      "es": {
+        "title": "Un lenguaje de silbidos cruza los valles de La Gomera",
+        "summary": "Los habitantes de la isla canaria han usado el silbo gomero para conversar a distancia entre valles y barrancos.",
+        "context": "En el mirador de Igualero hay una pista para entender cómo se hace. José Darias plasmó en hierro la posición de las manos de quien silba en su escultura «El árbol que silba».",
+        "question": "¿Qué papel desempeñan las manos a la hora de silbar un mensaje?"
+      },
+      "en": {
+        "title": "A whistle that carries across La Gomera’s ravines",
+        "summary": "People on this Canary Island have used a whistled language called Silbo Gomero to communicate across valleys and ravines.",
+        "context": "At the Igualero lookout, an iron sculpture offers a clue to the technique. In El árbol que silba, or The Whistling Tree, José Darias captured the way a whistler holds their hands.",
+        "question": "What part do the hands play in whistling a message?"
+      }
+    },
+    {
+      "id": "panama",
+      "kind": "story",
+      "topic": "world",
+      "source": "Canal de Panamá",
+      "url": "https://pancanal.com/preguntas-frecuentes/",
+      "language": "es",
+      "published": null,
+      "duration": null,
+      "es": {
+        "title": "Cómo suben los barcos por el canal de Panamá",
+        "summary": "En las esclusas de Gatún, el agua del lago entra por gravedad y eleva el barco que flota en la cámara.",
+        "context": "La clave está bajo el casco. El agua entra por veinte aberturas en el fondo de la cámara. Al cambiar las válvulas que están abiertas, los operarios pueden vaciarla y hacer que el barco descienda.",
+        "question": "¿Qué diferencia hay entre el agua que llena una esclusa y el agua que se pierde en cada paso?"
+      },
+      "en": {
+        "title": "How the Panama Canal’s locks lift ships uphill",
+        "summary": "At the Gatún locks, gravity draws lake water into a chamber, lifting the ship floating inside as the water rises.",
+        "context": "Look beneath the hull. Water enters through twenty openings in the chamber floor. By switching which valves are open, operators can drain the chamber and lower the ship.",
+        "question": "How does the water needed to fill a lock compare with the amount lost on each passage?"
+      }
+    },
+    {
+      "id": "gaudi",
+      "kind": "story",
+      "topic": "culture",
+      "source": "Sagrada Família",
+      "url": "https://sagradafamilia.org/documents/20142/1693656/SF_Cuaderno_09_20260227_digital_AF.pdf/87ebe48d-de10-a60a-4055-bc0d4029600c#page=6",
+      "language": "es",
+      "published": null,
+      "duration": null,
+      "es": {
+        "title": "El bosque de piedra de Gaudí en la Sagrada Familia",
+        "summary": "Gaudí quería que entrar en la basílica de Barcelona fuera como adentrarse en un bosque. Sus columnas se abren en ramas.",
+        "context": "Las ramas recogen el peso de las bóvedas y lo transmiten a los cimientos. Así, los muros pueden albergar grandes ventanales. El cuaderno de la basílica incluye dibujos y fotografías en PDF.",
+        "question": "¿Dónde entra la luz gracias a la forma de estas columnas?"
+      },
+      "en": {
+        "title": "Inside Gaudí’s stone forest at the Sagrada Família",
+        "summary": "Gaudí wanted entering the Barcelona basilica to feel like walking into a forest. Its columns spread into branches overhead.",
+        "context": "The branches carry the weight of the vaults down to the foundations. This frees the walls from bearing that load and leaves room for large windows. The basilica’s PDF guide includes drawings and photographs.",
+        "question": "Where does light enter the building thanks to the shape of these columns?"
+      }
+    },
+    {
+      "id": "aurora",
+      "kind": "story",
+      "topic": "nature",
+      "source": "NASA",
+      "url": "https://ciencia.nasa.gov/guia-de-la-nasa-para-encontrar-y-fotografiar-auroras/",
+      "language": "es",
+      "published": null,
+      "duration": null,
+      "es": {
+        "title": "Por qué las auroras boreales brillan en rojo o verde",
+        "summary": "El oxígeno de la atmósfera puede brillar en ambos colores. El nitrógeno añade tonos azules y rosados al cielo.",
+        "context": "Las partículas energéticas chocan con los gases de la atmósfera y hacen que emitan luz. El resplandor rojo del oxígeno se produce a mayor altura, lo que ayuda a verlo desde latitudes más alejadas de los polos.",
+        "question": "¿Por qué una cámara puede captar una aurora que apenas se ve a simple vista?"
+      },
+      "en": {
+        "title": "Why the northern lights can turn red or green",
+        "summary": "Oxygen in the atmosphere can glow in either color. Nitrogen adds shades of blue and pink to the sky.",
+        "context": "Energetic particles collide with gases in the atmosphere and make them emit light. Oxygen’s red glow occurs higher up, making it easier to spot from latitudes farther away from the poles.",
+        "question": "Why can a camera capture an aurora that you can barely see with the naked eye?"
+      }
+    },
+    {
+      "id": "ballenas",
+      "kind": "video",
+      "topic": "nature",
+      "source": "ARTE",
+      "url": "https://www.arte.tv/es/videos/111747-005-A/arte-regards/",
+      "language": "es",
+      "published": "2024-03-01",
+      "duration": "31 min",
+      "es": {
+        "title": "Al rescate de las ballenas y las marsopas",
+        "summary": "Un documental de ARTE sigue a quienes intentan proteger a estos cetáceos de las redes de pesca, el ruido y los barcos.",
+        "context": "La sinopsis sitúa a las marsopas en el mar del Norte y el Báltico, y a las ballenas jorobadas en otros océanos. ARTE anuncia el documental en su edición en español hasta el 27 de febrero de 2029.",
+        "question": "¿Qué medidas servirían para evitar un accidente antes de que hiciera falta un rescate?"
+      },
+      "en": {
+        "title": "Meet the people rescuing whales and porpoises",
+        "summary": "An ARTE documentary follows efforts to protect these marine mammals from fishing nets, underwater noise and collisions with ships.",
+        "context": "The synopsis covers porpoises in the North Sea and the Baltic, and humpback whales in other oceans. ARTE lists the film in its Spanish edition until February 27, 2029.",
+        "question": "Which measures could prevent an accident before a rescue becomes necessary?"
+      }
+    },
+    {
+      "id": "sonido",
+      "kind": "video",
+      "topic": "science",
+      "source": "RTVE",
+      "url": "https://www.rtve.es/play/videos/orbita-laika/7x06/6188362/",
+      "language": "es",
+      "published": "2021-11-16",
+      "duration": "56:56",
+      "es": {
+        "title": "¿Puede un sonido romper una copa de cristal?",
+        "summary": "Órbita Laika reúne a especialistas de varias disciplinas para investigar cómo viaja el sonido y qué hace el cerebro con él.",
+        "context": "La sinopsis de RTVE propone imaginar qué forma tendría una canción si pudiéramos verla. El programa también explora las ilusiones sonoras y la posición de nuestras orejas. RTVE indica que hay subtítulos.",
+        "question": "¿Qué experimento permitiría distinguir una vibración real de una ilusión sonora?"
+      },
+      "en": {
+        "title": "What kind of sound can make a glass shatter?",
+        "summary": "Órbita Laika brings scientists together to explore how sound travels and how our brains make sense of it.",
+        "context": "The RTVE synopsis asks what shape a song would take if we could see it. The episode also explores auditory illusions and the position of our ears. RTVE lists subtitles.",
+        "question": "What experiment could distinguish a physical vibration from an auditory illusion?"
+      }
+    },
+    {
+      "id": "masaveu",
+      "kind": "video",
+      "topic": "culture",
+      "source": "RTVE",
+      "url": "https://www.rtve.es/play/videos/la-aventura-del-saber/coleccion-masaveu-arte-espanol-del-siglo-xx/16620016/",
+      "language": "es",
+      "published": "2025-06-11",
+      "duration": "15:14",
+      "es": {
+        "title": "De Picasso a Tàpies, un paseo por el arte español",
+        "summary": "La aventura del saber recorre la colección Masaveu, con obras de Picasso, Dalí y Tàpies, entre otros artistas.",
+        "context": "Según la ficha de RTVE, la exposición reunía a 47 artistas. El hilo del recorrido es cómo cambió el arte al compás de los acontecimientos del siglo pasado. RTVE indica que hay subtítulos.",
+        "question": "¿Qué dos obras elegirías para mostrar cuánto cambió el arte en un siglo?"
+      },
+      "en": {
+        "title": "From Picasso to Tàpies, a walk through Spanish art",
+        "summary": "La aventura del saber visits the Masaveu collection, featuring works by Picasso, Dalí and Tàpies, among other artists.",
+        "context": "RTVE’s description lists 47 artists in the exhibition. The program traces how art changed alongside the events of the last century. RTVE lists subtitles.",
+        "question": "Which two works would you choose to show how much art changed in a century?"
+      }
+    },
+    {
+      "id": "glaciar",
+      "kind": "video",
+      "topic": "nature",
+      "source": "Euronews",
+      "url": "https://es.euronews.com/video/2026/10/01/los-glaciares-suizos-pierden-el-55-de-su-hielo-en-la-segunda-mayor-perdida-registrada",
+      "language": "es",
+      "published": null,
+      "duration": null,
+      "es": {
+        "title": "Cómo se mide el deshielo de un glaciar suizo",
+        "summary": "En el glaciar del Ródano, un equipo científico sigue el recorrido del agua de deshielo con ayuda de colorantes.",
+        "context": "El reportaje de octubre de 2026 distingue dos medidas. En el glaciar se mide cuánto baja la superficie. Para el conjunto de Suiza, la cifra del 5,5 % se refiere al volumen de hielo perdido en un año. Ficha en español, sin duración ni audio confirmados.",
+        "question": "¿Por qué no basta con medir un solo glaciar para calcular cuánto hielo ha perdido todo el país?"
+      },
+      "en": {
+        "title": "How scientists track meltwater in a Swiss glacier",
+        "summary": "Researchers at Switzerland’s Rhône Glacier add dyes to meltwater to see where it flows.",
+        "context": "The October 2026 report uses two measures. On the glacier, researchers measure how far the surface drops. For Switzerland as a whole, the 5.5% figure refers to ice volume lost in a year. Spanish listing. Runtime and audio unconfirmed.",
+        "question": "Why can’t a measurement from a single glacier tell us how much ice the whole country has lost?"
+      }
+    },
+    {
+      "id": "artemis",
+      "kind": "video",
+      "topic": "science",
+      "source": "RTVE",
+      "url": "https://www.rtve.es/play/videos/programa/despega-mision-artemis-ii/17007878/",
+      "language": "es",
+      "published": "2026-04-02",
+      "duration": "4:10",
+      "es": {
+        "title": "El despegue de Artemis II rumbo a la Luna",
+        "summary": "Cuatro minutos para seguir el lanzamiento del cohete que llevó la cápsula Orion al espacio desde el centro Kennedy, en Florida.",
+        "context": "Una de las pruebas de este vuelo consistía en comprobar cómo funcionaban los sistemas que mantienen con vida a la tripulación. RTVE publicó estas imágenes el 2 de abril de 2026 y ofrece subtítulos.",
+        "question": "¿Qué se puede comprobar en un vuelo con tripulación que es más difícil ensayar en tierra?"
+      },
+      "en": {
+        "title": "Watch Artemis II lift off on its way to the Moon",
+        "summary": "Four minutes of launch coverage follow the rocket carrying the Orion spacecraft from Kennedy Space Center in Florida.",
+        "context": "One purpose of this flight was to test the systems that keep the crew alive. RTVE dated this footage April 2, 2026, and lists subtitles.",
+        "question": "What can a crewed flight test that is harder to simulate on the ground?"
+      }
+    },
+    {
+      "id": "flamenco",
+      "kind": "video",
+      "topic": "culture",
+      "source": "Canal UNED",
+      "url": "https://canal.uned.es/video/648195426ff5a7053e7db132",
+      "language": "es",
+      "published": "2023-06-16",
+      "duration": "26:06",
+      "es": {
+        "title": "El flamenco que se aprende lejos del escenario",
+        "summary": "Un cantaor, un bailaor y un guitarrista participan en este recorrido por el flamenco que se vive en familia y en los barrios.",
+        "context": "El programa reúne a intérpretes, investigadores y aficionados. La presentación de la UNED invita a escuchar tanto las melodías como las historias de quienes las transmiten. Hay subtítulos en español según la ficha.",
+        "question": "¿Qué parte de una tradición musical se puede recoger en una partitura y qué se aprende al compartirla?"
+      },
+      "en": {
+        "title": "How flamenco passes from one generation to the next",
+        "summary": "A singer, a dancer and a guitarist join this exploration of flamenco as part of family and neighborhood life.",
+        "context": "The program brings performers, researchers and enthusiasts together. UNED invites viewers to listen for the stories of those passing the music on as well as the melodies. It lists Spanish subtitles.",
+        "question": "How much of a musical tradition can you capture on a score, and what do you learn by playing together?"
+      }
+    },
+    {
+      "id": "girasol",
+      "kind": "video",
+      "topic": "world",
+      "source": "Euronews",
+      "url": "https://es.euronews.com/video/2026/06/19/dulces-revolucionarios-la-start-up-bavara-que-hace-chocolate-sostenible-de-girasoles",
+      "language": "es",
+      "published": "2026-06-19",
+      "duration": null,
+      "es": {
+        "title": "¿Pueden las pipas de girasol saber a chocolate?",
+        "summary": "En Baviera, una empresa fermenta y tuesta semillas de girasol para crear un dulce de sabor parecido al chocolate.",
+        "context": "Euronews presenta ChoViva en su serie Made in Europe. El reportaje recoge las ventajas ambientales que defiende la empresa. La ficha en español indica que se usó IA para traducir el texto. Duración e idioma del audio sin confirmar.",
+        "question": "¿Qué habría que medir para comparar el impacto ambiental de ambos dulces en igualdad de condiciones?"
+      },
+      "en": {
+        "title": "Can sunflower seeds taste like chocolate?",
+        "summary": "A company in Bavaria ferments and roasts sunflower seeds to make a sweet with a taste similar to chocolate.",
+        "context": "Euronews profiles ChoViva in Made in Europe and reports the company’s environmental claims. The Spanish listing flags an AI-assisted translation of the text. Runtime and audio language unconfirmed.",
+        "question": "What would a fair comparison of the environmental impact of these two sweets need to measure?"
+      }
+    },
+    {
+      "id": "arana",
+      "kind": "video",
+      "topic": "nature",
+      "source": "EduCaixa",
+      "url": "https://educaixa.org/es/-/recurso/comunicaci%C3%B3n-animal",
+      "language": "es",
+      "published": null,
+      "duration": "2:16",
+      "es": {
+        "title": "La danza de una araña que habla con las patas",
+        "summary": "Una pequeña araña saltadora acompaña su cortejo con vibraciones que produce al mover las patas y el abdomen.",
+        "context": "La guía de EduCaixa identifica a la protagonista como Habronattus dossenus. Para entender su danza hay que fijarse también en la superficie que pisa. Por ahí viajan las vibraciones de su mensaje.",
+        "question": "¿Cómo cambiaría la señal si la araña pasara de una hoja a la arena?"
+      },
+      "en": {
+        "title": "A jumping spider sends a message with its feet",
+        "summary": "A tiny jumping spider uses its legs and abdomen to produce vibrations as part of a courtship dance.",
+        "context": "EduCaixa identifies the spider as Habronattus dossenus. To understand its dance, pay attention to the surface beneath its feet. That’s what carries the vibrations to a potential mate.",
+        "question": "How might the signal change if the spider stepped off a leaf and onto sand?"
+      }
+    },
+    {
+      "id": "tren",
+      "kind": "video",
+      "topic": "world",
+      "source": "RTVE",
+      "url": "https://www.rtve.es/play/videos/el-escarabajo-verde/arte-observar/17002620/",
+      "language": "es",
+      "published": "2026-03-29",
+      "duration": "30:01",
+      "es": {
+        "title": "Lo que un tren bala le debe al martín pescador",
+        "summary": "¿En qué se parecen el morro de un tren japonés y el pico de un ave? El escarabajo verde explora esa conexión.",
+        "context": "En Asturias, el equipo visita a una arquitecta que busca ideas en la naturaleza. También se fija en la seda de araña. A esta forma de resolver problemas de diseño se la llama biomímesis. RTVE indica que hay subtítulos.",
+        "question": "¿Cómo comprobarías si el diseño inspirado en el pico del ave mejora de verdad el tren?"
+      },
+      "en": {
+        "title": "What a bullet train borrowed from a kingfisher",
+        "summary": "What does the nose of a Japanese bullet train have in common with a bird’s beak? El escarabajo verde explores the connection.",
+        "context": "The program visits an architect looking to nature for ideas in Asturias and explores the uses of spider silk. This approach to solving design problems is called biomimicry. RTVE lists subtitles.",
+        "question": "How would you test whether the shape inspired by the bird’s beak actually improves the train?"
+      }
+    }
+  ]
+}
