@@ -30,6 +30,7 @@ export type Group = {
 
 export interface SharingAccount {
   subscribe(invalidate: () => void): () => void;
+  sessionRevision(): number;
   session(): Promise<Session | null>;
   setPublicKey(publicKey: string): Promise<void>;
   group(id: string): Promise<Group>;
@@ -136,6 +137,7 @@ export async function publish(
   previous: SharedCollection | null,
 ) {
   const { userId, group, members } = roster;
+  const revision = account.sessionRevision();
   const author = members.find((member) => member.userId === userId);
   if (
     !author ||
@@ -167,6 +169,8 @@ export async function publish(
     (await checkedKey(current)).fingerprint !== identity.fingerprint
   )
     throw new Error("Account changed");
+  if (account.sessionRevision() !== revision)
+    throw new Error("Session changed");
   checkSelection();
   const stored = await account.save(group, id, expectedVersion, ciphertext);
   if (!sameCollection(stored, { id, version, senderId: userId, ciphertext }))

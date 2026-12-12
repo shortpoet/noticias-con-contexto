@@ -12,26 +12,54 @@ import {
   type SharingAccount,
 } from "./groups";
 
+type GroupProps = ExchangeProps & {
+  account: SharingAccount;
+  clearGroupPreview: () => void;
+};
+
+type Publication =
+  | "sending"
+  | "sent"
+  | "failed"
+  | "replacementFailed"
+  | "publishingKey"
+  | "keyFailed"
+  | null;
+
 export function GroupExchange({
+  generation,
+  ...props
+}: GroupProps & { generation: number }) {
+  const [publication, setPublication] = useState<Publication>(null);
+  return (
+    <GroupControls
+      key={generation}
+      {...props}
+      publication={publication}
+      setPublication={setPublication}
+    />
+  );
+}
+
+function GroupControls({
   es,
   identity,
   preview,
   checkSelection,
   review,
   account,
-  onAccountChecked,
+  publication,
+  setPublication,
   clearGroupPreview,
-}: ExchangeProps & {
-  account: SharingAccount;
-  onAccountChecked: () => void;
-  clearGroupPreview: () => void;
+}: GroupProps & {
+  publication: Publication;
+  setPublication: (value: Publication) => void;
 }) {
   const { busy, error, run } = useOperation();
   const [session, setSession] =
     useState<Awaited<ReturnType<SharingAccount["session"]>>>(null);
   const [roster, setRoster] = useState<Roster | null>(null);
   const [reviewed, setReviewed] = useState<SharedCollection | null>(null);
-  const [sent, setSent] = useState(false);
   const failed = es
     ? "Comprueba la sesión, los permisos y las claves. Si falta o cambia una clave, no compartas. Actualiza el grupo."
     : "Check sign-in, permissions and keys. Stop sharing if a key is missing or changed. Refresh the group.";
@@ -42,11 +70,11 @@ export function GroupExchange({
     clearGroupPreview();
     setRoster(null);
     setReviewed(null);
-    setSent(false);
   }
   async function connect() {
     setSession(null);
     clearGroup();
+    if (publication !== "keyFailed") setPublication(null);
     const current = await account.session();
     if (!current) throw new Error("Signed out");
     if (
@@ -55,17 +83,30 @@ export function GroupExchange({
     )
       throw new Error("Own key changed");
     setSession(current);
-    onAccountChecked();
+    setPublication(null);
   }
   async function load(id: string) {
     clearGroup();
+    setPublication(null);
     if (!session) throw new Error("Missing account");
     setRoster(await loadRoster(account, id, session.userId, identity));
   }
-  function send(previous: SharedCollection | null) {
-    const failure = previous ? replacementFailed : failed;
-    return run(async () => {
-      clearGroup();
+  async function publishKey(userId: string) {
+    setPublication("publishingKey");
+    try {
+      const current = await account.session();
+      if (!current || current.userId !== userId || current.publicKey !== null)
+        throw new Error("Account changed");
+      await account.setPublicKey(identity.publicKey);
+      setPublication(null);
+    } catch {
+      setPublication("keyFailed");
+    }
+  }
+  async function send(previous: SharedCollection | null) {
+    clearGroup();
+    setPublication("sending");
+    try {
       if (!roster || !preview) throw new Error("Review a collection first");
       await publish(
         account,
@@ -75,8 +116,10 @@ export function GroupExchange({
         checkSelection,
         previous,
       );
-      setSent(true);
-    }, failure);
+      setPublication("sent");
+    } catch {
+      setPublication(previous ? "replacementFailed" : "failed");
+    }
   }
   function open(entry: SharedCollection) {
     return run(
@@ -99,8 +142,9 @@ export function GroupExchange({
     roster.members.some(
       (member) => member.userId === roster.userId && member.role !== "reader",
     );
+  const pending = publication === "sending" || publication === "publishingKey";
   return (
-    <fieldset disabled={busy}>
+    <fieldset disabled={busy || pending}>
       <legend>{es ? "Por grupo" : "By group"}</legend>
       <button className="secondary" onClick={() => void run(connect, failed)}>
         {es ? "Consultar mi cuenta" : "Check my account"}
@@ -119,18 +163,7 @@ export function GroupExchange({
               </p>
               <button
                 className="secondary"
-                onClick={() =>
-                  void run(async () => {
-                    const current = await account.session();
-                    if (
-                      !current ||
-                      current.userId !== session.userId ||
-                      current.publicKey !== null
-                    )
-                      throw new Error("Account changed");
-                    await account.setPublicKey(identity.publicKey);
-                  }, failed)
-                }
+                onClick={() => void publishKey(session.userId)}
               >
                 {es ? "Publicar mi clave pública" : "Publish my public key"}
               </button>
@@ -225,12 +258,35 @@ export function GroupExchange({
           )}
         </>
       )}
-      {sent && (
+      {publication === "publishingKey" && (
+        <p role="status">
+          {es ? "Publicando la clave pública…" : "Publishing public key…"}
+        </p>
+      )}
+      {publication === "sending" && (
+        <p role="status">
+          {es ? "Enviando colección cifrada…" : "Sending encrypted collection…"}
+        </p>
+      )}
+      {publication === "sent" && (
         <p role="status">
           {es ? "Colección cifrada enviada." : "Encrypted collection sent."}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {publication === "failed" && <p role="alert">{failed}</p>}
+      {publication === "replacementFailed" && (
+        <p role="alert">{replacementFailed}</p>
+      )}
+      {publication === "keyFailed" && (
+        <p role="alert">
+          {es
+            ? "No se pudo publicar la clave. Vuelve a consultar tu cuenta."
+            : "Could not publish the key. Check your account again."}
+        </p>
+      )}
+      {error && (publication === null || publication === "keyFailed") && (
+        <p role="alert">{error}</p>
+      )}
     </fieldset>
   );
 }
