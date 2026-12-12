@@ -33,11 +33,27 @@ test("collections share reviewed public IDs offline without disclosing local nam
   const ids = { version: 1, items: ["webb"], guides: ["compare"] };
   expect(JSON.parse(preview)).toEqual(ids);
   const pending = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Descargar archivo" }).click();
+  const downloadFile = dialog.getByRole("button", {
+    name: "Descargar archivo",
+  });
+  await downloadFile.click();
   const download = await pending;
   expect(download.suggestedFilename()).toBe("coleccion.json");
   const json = await readFile(await download.path(), "utf8");
   expect(json).toBe(preview);
+
+  const otherTab = await context.newPage();
+  await otherTab.goto("/#colecciones");
+  await otherTab.locator("summary").filter({ hasText: firstName }).click();
+  await otherTab.getByRole("button", { name: "Editar", exact: true }).click();
+  const editor = otherTab.getByRole("dialog");
+  await editor.getByRole("checkbox", { name: guide }).uncheck();
+  await editor.getByRole("button", { name: "Guardar colección" }).click();
+  await expect(editor).toBeHidden();
+  await expect(dialog.locator("pre")).toBeHidden();
+  await expect(downloadFile).toBeHidden();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await otherTab.close();
   await dialog.getByRole("button", { name: "Cerrar" }).click();
 
   const picker = page.locator(".collections input[type=file]");
