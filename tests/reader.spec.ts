@@ -72,7 +72,7 @@ test("read, save and customize a local edition across offline restarts", async (
   );
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.context().setOffline(true);
-  const offline = await page.reload();
+  const offline = await page.goto("/?source=bookmark");
   expect(offline?.fromServiceWorker()).toBe(true);
   await page.getByRole("link", { name: "Saved" }).click();
   await expect(

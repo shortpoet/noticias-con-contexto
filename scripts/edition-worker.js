@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
   if (
     request.method !== "GET" ||
     url.origin !== self.location.origin ||
-    url.search
+    (url.search && request.mode !== "navigate")
   )
     return;
   const path = url.pathname === "/index.html" ? "/" : url.pathname;

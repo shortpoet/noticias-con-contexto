@@ -123,6 +123,7 @@ export default function Guides({
   const [guide, setGuide] = useState<Guide>(initialGuide);
   const [question, setQuestion] = useState(initialTopic);
   const [excerpt, setExcerpt] = useState<string | null>(null);
+  const [skippedPages, setSkippedPages] = useState<number[]>([]);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [priorEdit, setPriorEdit] = useState<{
     original: string;
@@ -140,8 +141,10 @@ export default function Guides({
     setReading(true);
     setFileIssue(null);
     const result = await readDocument(file);
-    if ("text" in result) setExcerpt(result.text);
-    else setFileIssue(result.issue);
+    if ("text" in result) {
+      setExcerpt(result.text);
+      setSkippedPages(result.skippedPages);
+    } else setFileIssue(result.issue);
     setReading(false);
   }
 
@@ -261,7 +264,14 @@ export default function Guides({
             ) : (
               <div className="guide-document">
                 <label htmlFor="guide-excerpt">{t.excerpt}</label>
-                <p id="guide-check">{t.check}</p>
+                <p id="guide-check">
+                  {skippedPages.length > 0 && (
+                    <strong role="status">
+                      {t.skipped} {skippedPages.join(", ")}.{" "}
+                    </strong>
+                  )}
+                  {t.check}
+                </p>
                 <textarea
                   id="guide-excerpt"
                   aria-describedby="guide-check"
