@@ -14,19 +14,25 @@
     "build": "npm run check && vite build && node scripts/cache-edition.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
+    "test:account": "playwright test --config account-tests/playwright.config.ts",
     "portable": "npm run packages && node scripts/portable.mjs"
   },
   "dependencies": {
-    "@shortpoet/question-guides": "0.1.0",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/source-serif-4": "5.3.2",
+    "@openpgp/web-stream-tools": "0.3.1",
+    "@shortpoet/question-guides": "0.1.0",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.0",
     "lucide-react": "0.555.0",
+    "openpgp": "6.3.3",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
     "@playwright/test": "1.64.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",

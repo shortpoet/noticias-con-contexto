@@ -1,0 +1,48 @@
+.reader-account {
+  margin-block: 1.5rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.reader-account fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 1rem;
+}
+.reader-account p {
+  margin: 0.65rem 0;
+  max-width: 60ch;
+}
+.reader-account :is(form, label) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.reader-account :is(input, select) {
+  max-width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  background: white;
+}
+.reader-account code {
+  display: block;
+  font-size: 0.87rem;
+  user-select: all;
+}
+.reader-account li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.reader-account ul {
+  list-style: none;
+  padding: 0;
+}
+.reader-account button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
