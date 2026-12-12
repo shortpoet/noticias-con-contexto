@@ -1,0 +1,35 @@
+.launch {
+  max-width: 32rem;
+  margin: 10vh auto;
+  padding: 1.5rem;
+  font:
+    1.15rem/1.5 system-ui,
+    sans-serif;
+  color: #152f30;
+  background: #faf9f5;
+  border-top: 5px solid #0b5451;
+}
+.launch h1 {
+  font:
+    bold 2rem/1.1 Georgia,
+    serif;
+  margin: 0;
+}
+.launch a {
+  display: inline-block;
+  color: white;
+  background: #0b5451;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 0.7rem 1.1rem;
+}
+.launch a:hover,
+.launch a:focus-visible {
+  text-decoration: underline;
+}
+.launch p:last-child {
+  color: #526463;
+  font-size: 1rem;
+  margin-bottom: 0;
+}

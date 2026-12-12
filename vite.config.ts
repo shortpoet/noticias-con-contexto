@@ -12,6 +12,11 @@ export default defineConfig({
   plugins: [
     {
       name: "static-security-headers",
+      transformIndexHtml(html) {
+        return html
+          .replace('href="./.kept/Noticias.html"', 'href="./Noticias.html"')
+          .replace('href="./public/launch.css"', 'href="./launch.css"');
+      },
       generateBundle() {
         const lines = Object.entries(securityHeaders).map(
           ([name, value]) => "  " + name + ": " + value,

@@ -35,7 +35,20 @@ for (const mode of ["hosted", "portable"]) {
           if (/^https?:/.test(request.url())) attempts.push(request.url());
         });
         await context.setOffline(true);
-        await page.goto(pathToFileURL(resolve(".kept/Noticias.html")).href);
+        for (const [start, destination] of [
+          ["index.html", ".kept/Noticias.html"],
+          ["dist/index.html", "dist/Noticias.html"],
+        ] as const) {
+          await page.goto(pathToFileURL(resolve(start)).href);
+          await page
+            .getByRole("link", { name: "Abrir la edición sin conexión" })
+            .click();
+          await expect(page).toHaveURL(
+            pathToFileURL(resolve(destination)).href,
+          );
+          await expect(page.locator(".headline time").first()).toBeVisible();
+          await expect(page.locator(".story")).toHaveCount(9);
+        }
       } else {
         await page.goto("/");
         await page.waitForFunction(() =>

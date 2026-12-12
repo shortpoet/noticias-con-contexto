@@ -8,10 +8,24 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="stylesheet" href="./public/launch.css" vite-ignore />
     <title>Noticias con contexto</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="launch">
+        <h1>Noticias con contexto</h1>
+        <p>
+          Para leer en este ordenador, abre la edición completa. Puedes
+          consultar los titulares y el archivo sin internet.
+        </p>
+        <p><a href="./.kept/Noticias.html">Abrir la edición sin conexión</a></p>
+        <p>
+          Si falta la edición, pide la copia completa llamada
+          <strong>Noticias.html</strong> y abre ese archivo directamente.
+        </p>
+      </main>
+    </div>
     <noscript>Para leer esta edición, activa JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
