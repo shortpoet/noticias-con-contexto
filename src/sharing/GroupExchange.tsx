@@ -6,7 +6,9 @@ import {
   pinMember,
   publish,
   readShared,
+  senderPin,
   type Roster,
+  type SharedCollection,
   type SharingAccount,
 } from "./groups";
 
@@ -22,14 +24,19 @@ export function GroupExchange({
   const [session, setSession] =
     useState<Awaited<ReturnType<SharingAccount["session"]>>>(null);
   const [roster, setRoster] = useState<Roster | null>(null);
+  const [reviewed, setReviewed] = useState<SharedCollection | null>(null);
   const [sent, setSent] = useState(false);
   const failed = es
     ? "Comprueba la sesión, los permisos y las claves. Si falta o cambia una clave, no compartas. Actualiza el grupo."
     : "Check sign-in, permissions and keys. Stop sharing if a key is missing or changed. Refresh the group.";
+  function clearGroup() {
+    setRoster(null);
+    setReviewed(null);
+    setSent(false);
+  }
   async function connect() {
     setSession(null);
-    setRoster(null);
-    setSent(false);
+    clearGroup();
     const current = await account.session();
     if (!current) throw new Error("Signed out");
     if (
@@ -40,10 +47,40 @@ export function GroupExchange({
     setSession(current);
   }
   async function load(id: string) {
-    setRoster(null);
-    setSent(false);
+    clearGroup();
     if (!session) throw new Error("Missing account");
     setRoster(await loadRoster(account, id, session.userId, identity));
+  }
+  function send(previous: SharedCollection | null) {
+    return run(async () => {
+      if (!roster || !preview) throw new Error("Review a collection first");
+      setReviewed(null);
+      await publish(
+        account,
+        roster,
+        identity,
+        preview,
+        checkSelection,
+        previous,
+      );
+      clearGroup();
+      setSent(true);
+    }, failed);
+  }
+  function open(entry: SharedCollection) {
+    return run(
+      async () => {
+        setReviewed(null);
+        if (!roster) throw new Error("Missing group");
+        const pin = senderPin(roster, entry);
+        if (!pin) throw new Error("Sender unverified");
+        await review(() => readShared(account, roster, identity, entry), pin);
+        setReviewed(entry);
+      },
+      es
+        ? "No se pudo verificar el envío actual. Vuelve a abrir el grupo."
+        : "Could not verify the current message. Reopen the group.",
+    );
   }
   const ready =
     roster &&
@@ -142,49 +179,39 @@ export function GroupExchange({
             <button
               className="primary"
               disabled={!preview}
-              onClick={() =>
-                void run(async () => {
-                  await publish(
-                    account,
-                    roster,
-                    identity,
-                    preview,
-                    checkSelection,
-                  );
-                  setRoster(null);
-                  setSent(true);
-                }, failed)
-              }
+              onClick={() => void send(null)}
             >
               {es
                 ? "Aprobar destinatarios y enviar cifrado"
                 : "Approve recipients and send encrypted"}
             </button>
           )}
-          {roster.group.collections.map((entry) => {
-            const sender = roster.members.find(
-              (member) => member.userId === entry.senderId,
-            );
-            return (
-              <button
-                className="secondary"
-                key={entry.id}
-                disabled={!sender?.pin}
-                onClick={() =>
-                  void run(async () => {
-                    if (!sender?.pin) throw new Error("Sender unverified");
-                    await review(
-                      () => readShared(roster, identity, entry),
-                      sender.pin,
-                    );
-                  }, failed)
-                }
-              >
-                {es ? "Abrir envío de" : "Open message from"} {entry.senderId} ·{" "}
-                {entry.id}
+          {roster.group.collections.map((entry) => (
+            <button
+              className="secondary"
+              key={entry.id}
+              disabled={!senderPin(roster, entry)}
+              onClick={() => void open(entry)}
+            >
+              {es ? "Abrir envío de" : "Open message from"} {entry.senderId} ·{" "}
+              {entry.id} · v{entry.version}
+            </button>
+          ))}
+          {ready && reviewed && preview && (
+            <div>
+              <p>
+                {es
+                  ? "La selección local reemplazará este envío para todo el grupo"
+                  : "The local selection will replace this message for the whole group"}{" "}
+                · {reviewed.id} · v{reviewed.version}
+              </p>
+              <button className="secondary" onClick={() => void send(reviewed)}>
+                {es
+                  ? "Aprobar destinatarios y reemplazar envío"
+                  : "Approve recipients and replace message"}
               </button>
-            );
-          })}
+            </div>
+          )}
         </>
       )}
       {sent && (
