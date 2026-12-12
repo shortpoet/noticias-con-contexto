@@ -2,6 +2,7 @@ import { useState } from "react";
 import { type ExchangeProps, FingerprintCheck, useOperation } from "./controls";
 import {
   checkedKey,
+  isOwnGroupMessage,
   loadRoster,
   pinMember,
   publish,
@@ -131,7 +132,7 @@ function GroupControls({
         const pin = senderPin(roster, entry);
         if (!pin) throw new Error("Sender unverified");
         await review(() => readShared(account, roster, identity, entry), pin);
-        setReviewed(entry);
+        if (isOwnGroupMessage(roster, entry)) setReviewed(entry);
       },
       es
         ? "No se pudo verificar el envío actual. Vuelve a abrir el grupo."

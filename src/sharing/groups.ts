@@ -119,6 +119,10 @@ export function senderPin(roster: Roster, entry: SharedCollection) {
   return roster.members.find((member) => member.userId === entry.senderId)?.pin;
 }
 
+export function isOwnGroupMessage(roster: Roster, entry: SharedCollection) {
+  return entry.senderId === roster.userId;
+}
+
 function sameCollection(stored: SharedCollection, expected: SharedCollection) {
   return (
     stored.id === expected.id &&
@@ -145,12 +149,14 @@ export async function publish(
     author.pin?.fingerprint !== identity.fingerprint
   )
     throw new Error("Cannot write");
+  if (previous && !group.collections.includes(previous))
+    throw new Error("Collection not in reviewed group");
+  if (previous && !isOwnGroupMessage(roster, previous))
+    throw new Error("Only the sender can replace a message in this group");
   const recipients = members.map(({ pin }) => {
     if (!pin) throw new Error("Unconfirmed recipient");
     return pin;
   });
-  if (previous && !group.collections.includes(previous))
-    throw new Error("Collection not in reviewed group");
   const id = previous ? previous.id : crypto.randomUUID();
   const expectedVersion = previous ? previous.version : 0;
   const version = expectedVersion + 1;
