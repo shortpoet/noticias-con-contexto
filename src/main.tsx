@@ -1,5 +1,5 @@
 import { toggleSelection } from "./toggleSelection";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Bookmark,
@@ -21,6 +21,14 @@ import { questionFor, StoryDetail, Stories } from "./Stories";
 import Guides from "./guides/Guides";
 import type { Guide } from "@shortpoet/question-guides";
 import Collections from "./collections/Collections";
+
+const Account =
+  import.meta.env.MODE === "portable"
+    ? null
+    : lazy(async () => {
+        const { AccountPanel } = await import("./account/AccountPanel");
+        return { default: AccountPanel };
+      });
 
 const sections = [
   { id: "portada", es: "Portada", en: "Home", icon: BookOpen },
@@ -265,6 +273,17 @@ function Reader() {
                       location.hash = "consultar";
                     }}
                   />
+                )}
+                {section === "colecciones" && Account && (
+                  <Suspense
+                    fallback={
+                      <p role="status">
+                        {es ? "Abriendo cuenta…" : "Opening account…"}
+                      </p>
+                    }
+                  >
+                    <Account lang={lang} />
+                  </Suspense>
                 )}
                 {section === "guardados" && (
                   <a className="text-button library-link" href="#colecciones">

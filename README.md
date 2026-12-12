@@ -14,6 +14,8 @@ La portada muestra hasta cuatro titulares en español según tus intereses. La f
 
 El navegador guarda los ajustes, favoritos y colecciones en este dispositivo. Borrar sus datos elimina estos elementos. La copia de preferencias incluye los favoritos. Cada colección se exporta aparte. Los borradores se pierden al salir de Consultar.
 
+En el sitio de desarrollo, abre **Colecciones** para crear una cuenta con una llave de acceso y administrar grupos. La lectura sigue disponible sin iniciar sesión. Consulta [cuentas y permisos](docs/accounts.md).
+
 ## Local development
 
 Use Node.js 26.13.0 and npm from the project root.
