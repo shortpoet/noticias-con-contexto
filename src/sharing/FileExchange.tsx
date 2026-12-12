@@ -21,7 +21,13 @@ const savedContact = z.strictObject({
   fingerprint: z.string(),
 });
 
-export function FileExchange({ es, identity, preview, review }: ExchangeProps) {
+export function FileExchange({
+  es,
+  identity,
+  preview,
+  review,
+  checkSelection,
+}: ExchangeProps) {
   const [name, setName] = useState("");
   const [candidate, setCandidate] = useState<Contact | null>(null);
   const [contact, setContact] = useState<Contact | null>(null);
@@ -132,6 +138,7 @@ export function FileExchange({ es, identity, preview, review }: ExchangeProps) {
                   const ciphertext = await encryptFor(preview, identity, [
                     contact,
                   ]);
+                  checkSelection();
                   downloadArmor(ciphertext, "coleccion.asc");
                 },
                 es ? "No se pudo cifrar." : "Encryption failed.",

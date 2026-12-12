@@ -8,6 +8,7 @@ export type ExchangeProps = {
   es: boolean;
   identity: UnlockedIdentity;
   preview: string;
+  checkSelection: () => void;
   review: (decrypt: () => Promise<string>, sender: Contact) => Promise<void>;
 };
 

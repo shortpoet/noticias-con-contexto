@@ -54,6 +54,16 @@ test("offline readers verify contacts and exchange a signed selection", async ({
     await previewLocal(page);
     const file = await download(page, "Cifrar y descargar para B");
     expect(file.buffer.toString()).toContain("BEGIN PGP MESSAGE");
+    await page.getByText("Local fixture", { exact: true }).click();
+    await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Eliminar colección" })
+      .click();
+    await expect(page.locator(".sharing pre")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Cifrar y descargar para B" }),
+    ).toBeDisabled();
     await peer.getByLabel("Descifrar archivo de A").setInputFiles(file);
     await expect(peer.locator(".received code")).toHaveText(first);
     await expect(peer.locator(".received")).toContainText("Comparar opiniones");

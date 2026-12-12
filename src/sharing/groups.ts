@@ -29,6 +29,7 @@ export type Group = {
 };
 
 export interface SharingAccount {
+  subscribe(invalidate: () => void): () => void;
   session(): Promise<Session | null>;
   setPublicKey(publicKey: string): Promise<void>;
   group(id: string): Promise<Group>;
@@ -51,13 +52,7 @@ export async function checkedKey(member: MemberKey) {
 export interface Roster {
   userId: string;
   group: Group;
-  members: {
-    userId: string;
-    role: Role;
-    publicKey: string;
-    fingerprint: string;
-    pin: Contact | null;
-  }[];
+  members: (MemberKey & { role: Role; pin: Contact | null })[];
 }
 
 export async function loadRoster(
@@ -74,6 +69,12 @@ export async function loadRoster(
     throw new Error("Membership changed");
   const members = await Promise.all(
     group.members.map(async (member) => {
+      if (
+        member.userId !== userId &&
+        member.publicKey === null &&
+        member.fingerprint === null
+      )
+        return { ...member, pin: null };
       const key = await checkedKey(member);
       const confirmed =
         member.userId === userId
@@ -97,7 +98,8 @@ export async function pinMember(
   member: Roster["members"][number],
   confirmation: string,
 ) {
-  const pin = await verifyContact(member.publicKey, confirmation);
+  const key = await checkedKey(member);
+  const pin = await verifyContact(key.publicKey, confirmation);
   const previous = localStorage.getItem(pinKey(member.userId));
   if (previous !== null && previous !== pin.fingerprint)
     throw new Error("Member key changed");
@@ -117,6 +119,7 @@ export async function publish(
   roster: Roster,
   identity: UnlockedIdentity,
   selection: string,
+  checkSelection: () => void,
 ) {
   const { userId, group, members } = roster;
   const author = members.find((member) => member.userId === userId);
@@ -146,6 +149,7 @@ export async function publish(
     (await checkedKey(current)).fingerprint !== identity.fingerprint
   )
     throw new Error("Account changed");
+  checkSelection();
   const stored = await account.save(group, id, 0, ciphertext);
   if (stored.id !== id || stored.senderId !== userId || stored.version !== 1)
     throw new Error("Unexpected saved collection");

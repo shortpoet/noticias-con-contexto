@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SharingProps as Props } from "./SharingPanel";
 import {
   generateIdentity,
@@ -10,6 +10,7 @@ import {
 import {
   importSelection,
   loadCollections,
+  observeCollections,
   previewSelection,
   saveCollections,
   type Collection,
@@ -36,8 +37,30 @@ function Exchange({
 }: Props & { identity: UnlockedIdentity }) {
   const es = lang === "es";
   const [library, setLibrary] = useState<Collection[]>([]);
-  const [preview, setPreview] = useState("");
+  const [selected, setSelected] = useState<Collection | null>(null);
+  const preview = selected ? previewSelection(selected.selection, items) : null;
+  const [generation, setGeneration] = useState(0);
+  const revision = useRef(0);
+  function invalidateLibrary() {
+    setSelected(null);
+    setLibrary([]);
+  }
+  useEffect(() => observeCollections(invalidateLibrary), []);
+  function checkSelection() {
+    const current = loadCollections()?.find(
+      (row) => row.name === selected?.name,
+    );
+    if (
+      !current ||
+      !preview ||
+      previewSelection(current.selection, items) !== preview
+    ) {
+      invalidateLibrary();
+      throw new Error("Collection changed");
+    }
+  }
   const [incoming, setIncoming] = useState<{
+    origin: "group" | "file";
     selection: Selection;
     sender: Contact;
     library: Collection[];
@@ -46,25 +69,41 @@ function Exchange({
   const failure = es
     ? "Revisa las colecciones y el espacio del navegador. Vuelve a cargar la página."
     : "Check collections and browser storage. Reload this page.";
-  async function review(decrypt: () => Promise<string>, sender: Contact) {
-    setIncoming(null);
-    const text = await decrypt();
-    const selection = await importSelection(
-      new File([text], "coleccion.json"),
-      items,
-    );
-    const current = loadCollections();
-    if (!selection || !current) throw new Error("Invalid selection or storage");
-    setIncoming({ selection, sender, library: current });
+  useEffect(
+    () =>
+      account?.subscribe(() => {
+        revision.current++;
+        setGeneration(revision.current);
+        setIncoming((previous) =>
+          previous?.origin === "group" ? null : previous,
+        );
+      }),
+    [account],
+  );
+  function reviewer(origin: "group" | "file") {
+    return async (decrypt: () => Promise<string>, sender: Contact) => {
+      if (origin === "group" && generation !== revision.current) return;
+      setIncoming(null);
+      const text = await decrypt();
+      const selection = await importSelection(
+        new File([text], "coleccion.json"),
+        items,
+      );
+      const current = loadCollections();
+      if (!selection || !current)
+        throw new Error("Invalid selection or storage");
+      if (origin === "group" && generation !== revision.current) return;
+      setIncoming({ origin, selection, sender, library: current });
+    };
   }
-  const exchange = { es, identity, preview, review };
+  const exchange = { es, identity, preview: preview ?? "", checkSelection };
   return (
     <>
       <button
         className="secondary"
         onClick={() => {
           const current = loadCollections();
-          setPreview("");
+          setSelected(null);
           setError(!current);
           setLibrary(current || []);
         }}
@@ -78,7 +117,7 @@ function Exchange({
           onClick={() => {
             const json = previewSelection(row.selection, items);
             setError(!json);
-            setPreview(json ?? "");
+            setSelected(json ? row : null);
           }}
         >
           {es ? "Revisar" : "Review"} · {row.name}
@@ -94,8 +133,15 @@ function Exchange({
           <pre>{preview}</pre>
         </div>
       )}
-      <FileExchange {...exchange} />
-      {account && <GroupExchange {...exchange} account={account} />}
+      <FileExchange {...exchange} review={reviewer("file")} />
+      {account && (
+        <GroupExchange
+          key={generation}
+          {...exchange}
+          review={reviewer("group")}
+          account={account}
+        />
+      )}
       {incoming && (
         <div className="received">
           <h3>{es ? "Firma comprobada" : "Signature verified"}</h3>
