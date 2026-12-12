@@ -124,6 +124,7 @@ function groupPath(id: string) {
   return "groups/" + z.uuid().parse(id);
 }
 export const account = {
+  invalidateGroups,
   subscribe(invalidate: () => void) {
     window.addEventListener(accountChange, invalidate);
     return () => window.removeEventListener(accountChange, invalidate);
