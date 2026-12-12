@@ -14,6 +14,7 @@ import {
 
 type GroupProps = ExchangeProps & {
   account: SharingAccount;
+  isCurrent: () => boolean;
   clearGroupPreview: () => void;
 };
 
@@ -48,6 +49,7 @@ function GroupControls({
   checkSelection,
   review,
   account,
+  isCurrent,
   publication,
   setPublication,
   clearGroupPreview,
@@ -83,7 +85,7 @@ function GroupControls({
     )
       throw new Error("Own key changed");
     setSession(current);
-    setPublication(null);
+    if (isCurrent()) setPublication(null);
   }
   async function load(id: string) {
     clearGroup();

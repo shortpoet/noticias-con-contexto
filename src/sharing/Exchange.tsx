@@ -139,6 +139,7 @@ function Exchange({
         <GroupExchange
           key={account.sessionRevision()}
           generation={generation}
+          isCurrent={() => generation === revision.current}
           {...exchange}
           review={reviewer("group")}
           account={account}
