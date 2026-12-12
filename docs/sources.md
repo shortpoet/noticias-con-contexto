@@ -1,19 +1,6 @@
-# Reader sources
+# Starter edition sources
 
-## Spanish headlines
-
-The build uses a [saved RSS selection](../public/headlines.json). The refresh command reads only the two feeds below. It keeps original Spanish titles even in the English interface. A headline reflects the publisher’s wording and perspective. The reader adds a topic and a question for checking sources. It does not reproduce articles, images or video.
-
-- [Agencia SINC news](https://www.agenciasinc.es/feed/Noticias) from its [feed directory](https://www.agenciasinc.es/Sobre-SINC/RSS). Only stories credited to SINC in Ciencia or Tierra are eligible. These map to science and nature. [SINC’s terms](https://www.agenciasinc.es/Sobre-SINC/Licencia-CC) require attribution and a link, exclude other agencies and restrict collections predominantly made from SINC material. Each refresh selects equal numbers of SINC and Global Voices titles.
-- [Global Voices en Español](https://es.globalvoices.org/feed/) under its [republication guidelines](https://es.globalvoices.org/about/pautas-de-republicacion/). The credit comes from the Spanish feed’s creator field and can name the translator. The original link carries the full byline. Announcements are excluded. Cultura and Ambiente map to culture and nature, with other international coverage under world.
-
-The edition date is the last successful retrieval. Headline dates use each item’s publication time in UTC. The refresh takes up to two recent titles from each publisher. A failed download, malformed feed, missing eligible source or regression in its newest date stops the update. The [offline fixture](../tests/feed.fixture.mjs) exercises invalid data, duplicate URLs and retained IDs with `npm run test:feed`.
-
-The front page shows the four newest matching titles across saved editions. Older entries remain in the snapshot so bookmarks and collections still resolve. IDs derive from the article’s HTTPS address without tracking parameters or fragments. A new URL is a new entry. For stable local storage, keep using the same browser and file path when replacing an edition. Browser data can still be lost.
-
-## Archive
-
-The [catalog](../public/catalog.json) contains six short readings and nine videos for discovery. Each entry summarizes one publisher’s material in Spanish and English and offers a question for further reading. This archive stays fixed when headlines refresh.
+The [catalog](../public/catalog.json) contains six short readings and nine videos for discovery. Each entry summarizes one publisher’s material in Spanish and English and offers a question for further reading. This is a fixed selection. It does not update itself or provide current alerts.
 
 The publisher pages were checked on December 12, 2026. Dates refer to the publication or broadcast listed by the publisher. A missing date means the listing did not establish an exact publication date. The language identifies the linked edition. Some video pages do not identify an audio language.
 

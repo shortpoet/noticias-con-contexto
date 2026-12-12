@@ -2,15 +2,12 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { edition, headlines } from "../src/catalog.ts";
+import { edition } from "../src/catalog.ts";
 
 const root = new URL("../", import.meta.url);
 const assets = new URL("public/", root);
 const catalog = edition.parse(
   JSON.parse(await readFile(new URL("catalog.json", assets), "utf8")),
-);
-const news = headlines.parse(
-  JSON.parse(await readFile(new URL("headlines.json", assets), "utf8")),
 );
 const images = {};
 for (const name of ["mark", ...catalog.items.map((item) => "art/" + item.id)]) {
@@ -25,7 +22,7 @@ const [result] = await build({
   mode: "portable",
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
-    EMBEDDED_EDITION: JSON.stringify({ catalog, news, images }),
+    EMBEDDED_EDITION: JSON.stringify({ catalog, images }),
   },
   build: {
     write: false,
@@ -37,7 +34,7 @@ const [result] = await build({
 });
 const script = result.output
   .find((entry) => entry.type === "chunk")
-  ?.code.replace(/<\/script/gi, "<\\/script");
+  ?.code.replaceAll("</script", "<\\/script");
 const css = result.output.find((entry) =>
   entry.fileName.endsWith(".css"),
 )?.source;

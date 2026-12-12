@@ -27,27 +27,8 @@ test("read, save and customize a local edition across offline restarts", async (
         ),
     )
     .toBe(true);
-  const dialog = page.getByRole("dialog");
-  const first = page.locator(".headline").first();
-  await expect(first.locator("time")).toHaveAttribute(
-    "datetime",
-    /^\d{4}-\d{2}-\d{2}T/,
-  );
-  const title = await first.getByRole("heading").innerText();
-  await first.locator(".open-story").click();
-  await expect(
-    dialog.getByRole("link", { name: /^Abrir en / }),
-  ).toHaveAttribute(
-    "href",
-    /^https:\/\/(www\.agenciasinc\.es|es\.globalvoices\.org)\//,
-  );
-  await dialog.getByRole("button", { name: /^Guardar/ }).click();
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Ir al archivo" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Lecturas de archivo" }),
-  ).toBeFocused();
   await page.locator(".lead .open-story").click();
+  const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("link")).toHaveAttribute(
     "href",
     /^https:\/\/ciencia.nasa.gov\//,
@@ -75,11 +56,6 @@ test("read, save and customize a local edition across offline restarts", async (
   const offline = await page.reload();
   expect(offline?.fromServiceWorker()).toBe(true);
   await page.getByRole("link", { name: "Saved" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Your bookmarks" }),
-  ).toBeVisible();
-  await expect(page.locator(".headline")).toHaveCount(1);
-  await expect(page.locator(".headline")).toContainText(title);
   await expect(page.locator(".story")).toHaveCount(1);
   await expect(page.locator(".story")).toContainText("Carina");
   await expect(

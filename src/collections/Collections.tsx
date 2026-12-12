@@ -158,7 +158,7 @@ export default function Collections({ lang, items, open, startGuide }: Props) {
             {selection.items.map((id) => {
               const item = items.find((entry) => entry.id === id);
               if (!item) return null;
-              const Icon = item.kind === "video" ? TvMinimal : BookOpen;
+              const Icon = item.kind === "story" ? BookOpen : TvMinimal;
               return (
                 <button
                   className="collection-entry"

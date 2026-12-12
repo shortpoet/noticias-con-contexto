@@ -5,12 +5,11 @@ import { guideIds } from "@shortpoet/question-guides";
 
 const storageKey = "reader-collections";
 export const maxNameLength = 64;
-export const maxSelectionItems = 150;
 const unique = (values: string[]) => new Set(values).size === values.length;
 const selection = z
   .strictObject({
     version: z.literal(1),
-    items: z.array(itemId).max(maxSelectionItems).refine(unique),
+    items: z.array(itemId).max(150).refine(unique),
     guides: z.array(z.enum(guideIds)).max(guideIds.length).refine(unique),
   })
   .refine((value) => value.items.length + value.guides.length > 0);

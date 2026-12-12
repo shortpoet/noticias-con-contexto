@@ -17,7 +17,7 @@ import { readEdition, type Item } from "./catalog";
 import { useProfile } from "./profile";
 import { Preferences } from "./Preferences";
 import { VideoShelf } from "./VideoShelf";
-import { questionFor, StoryDetail, Stories } from "./Stories";
+import { StoryDetail, Stories } from "./Stories";
 import Guides from "./guides/Guides";
 import type { Guide } from "@shortpoet/question-guides";
 import Collections from "./collections/Collections";
@@ -37,9 +37,7 @@ function Reader() {
   const { lang, saved } = profile;
   const es = lang === "es";
   const [section, setSection] = useState(currentSection);
-  const [edition, setEdition] = useState<
-    Awaited<ReturnType<typeof readEdition>> | "failed" | null
-  >(null);
+  const [edition, setEdition] = useState<Item[] | null>(null);
   const [active, setActive] = useState<Item | null>(null);
   const [settings, setSettings] = useState(false);
   const [topic, setTopic] = useState("");
@@ -65,7 +63,7 @@ function Reader() {
     window.addEventListener("offline", connection);
     void readEdition()
       .then(setEdition)
-      .catch(() => setEdition("failed"));
+      .catch(() => setEdition([]));
     if (!standalone && import.meta.env.PROD && "serviceWorker" in navigator) {
       void navigator.serviceWorker
         .register("/sw.js")
@@ -89,7 +87,7 @@ function Reader() {
     });
   }
   const actions = { lang, saved, toggle, open: setActive };
-  const items = edition && edition !== "failed" ? edition.items : [];
+  const items = edition ?? [];
   const videos = items.filter((item) => item.kind === "video");
   const home = section === "portada";
   const watch = section === "videos";
@@ -104,9 +102,6 @@ function Reader() {
   const stories = items.filter(
     (item) => item.kind === "story" && matchesTopic(item),
   );
-  const news = items
-    .filter((item) => item.kind === "headline" && matchesTopic(item))
-    .slice(0, 4);
   const featuredVideos = videos.filter(matchesTopic).slice(0, 3);
   const bookmarks = items.filter((item) => saved.includes(item.id));
   const label = es ? "Preferencias" : "Preferences";
@@ -174,20 +169,9 @@ function Reader() {
           <>
             <div className="page-label">
               <h1>{titles[section]}</h1>
-              {home && edition && edition !== "failed" && (
+              {(home || watch) && (
                 <span className="edition-label">
-                  {es ? "Edición del " : "Edition of "}
-                  <time dateTime={edition.refreshed}>
-                    {new Intl.DateTimeFormat(lang, {
-                      dateStyle: "medium",
-                      timeZone: "UTC",
-                    }).format(new Date(edition.refreshed))}
-                  </time>
-                </span>
-              )}
-              {watch && (
-                <span className="edition-label">
-                  {es ? "Archivo" : "Archive"}
+                  {es ? "Edición de muestra" : "Sample edition"}
                 </span>
               )}
             </div>
@@ -209,35 +193,6 @@ function Reader() {
                 {home && (
                   <div className="front-layout">
                     <section className="headlines">
-                      <section className="news">
-                        <div className="more">
-                          <h2>{es ? "Titulares" : "Headlines in Spanish"}</h2>
-                          <button
-                            type="button"
-                            className="text-button"
-                            onClick={() => {
-                              document.getElementById("archivo")?.focus();
-                            }}
-                          >
-                            {es ? "Ir al archivo" : "Skip to archive"}
-                            <ArrowRight size={18} />
-                          </button>
-                        </div>
-                        {news.length ? (
-                          <Stories items={news} actions={actions} />
-                        ) : (
-                          <p>
-                            {es
-                              ? "No hay titulares de los temas elegidos."
-                              : "No headlines for your topics."}
-                          </p>
-                        )}
-                      </section>
-                      <div className="more">
-                        <h2 id="archivo" tabIndex={-1}>
-                          {es ? "Lecturas de archivo" : "From the archive"}
-                        </h2>
-                      </div>
                       <Stories items={stories} actions={actions} featured />
                     </section>
                     <aside className="video-column">
@@ -297,8 +252,8 @@ function Reader() {
       <footer className="container">
         <span>
           {es
-            ? "Edición guardada · Sin actualización automática"
-            : "Saved edition · No automatic news updates"}
+            ? "Selección de archivo · Sin actualización automática"
+            : "From the archive · No automatic news updates"}
         </span>
         <span>
           {ready && items.length > 0
@@ -324,7 +279,7 @@ function Reader() {
                 "\n" +
                 active.url +
                 "\n\n" +
-                questionFor(active, lang),
+                text.question,
             );
             setActive(null);
             location.hash = "consultar";

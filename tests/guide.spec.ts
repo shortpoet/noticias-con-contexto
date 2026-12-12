@@ -46,7 +46,6 @@ for (const mode of ["hosted", "portable"]) {
           await expect(page).toHaveURL(
             pathToFileURL(resolve(destination)).href,
           );
-          await expect(page.locator(".headline time").first()).toBeVisible();
           await expect(page.locator(".story")).toHaveCount(9);
         }
       } else {
