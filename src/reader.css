@@ -293,6 +293,10 @@ main {
 .story .save:hover {
   background: #ecf1e9;
 }
+.save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .save[aria-pressed="true"] {
   color: var(--warm);
 }
@@ -379,7 +383,7 @@ main {
 :is(.headlines, .video-column) .grid img {
   height: 100%;
 }
-:is(.headlines, .video-column) .grid .save {
+:is(.headlines, .video-column) .grid .story .save {
   top: auto;
   bottom: 17px;
   left: 4px;
@@ -388,12 +392,48 @@ main {
   height: 32px;
   border-radius: 4px;
 }
-:is(.headlines, .video-column) .grid .save svg {
+:is(.headlines, .video-column) .grid .story .save svg {
   width: 17px;
 }
-.headlines .grid .save,
+.headlines .grid .story .save,
 .video-column .grid .story:not(:first-child) .save {
   display: none;
+}
+.news {
+  margin-bottom: 20px;
+}
+.news .grid {
+  margin-top: 0;
+}
+.headline {
+  position: relative;
+  padding: 14px 44px 17px 0;
+  border-top: 1px solid var(--line);
+}
+.headline .save {
+  background: var(--paper);
+  position: absolute;
+  top: 7px;
+  right: 0;
+  color: var(--accent);
+}
+.headline .save[aria-pressed="true"] {
+  color: var(--warm);
+}
+.headline time {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.headline h3 {
+  margin-top: 5px;
+  font: 680 1.17rem/1.15 var(--serif);
+  overflow-wrap: anywhere;
+}
+.headline:has(.open-story:hover) h3 {
+  color: var(--accent);
+}
+.fine a {
+  text-decoration: underline;
 }
 .video-column {
   border-left: 1px solid var(--line);

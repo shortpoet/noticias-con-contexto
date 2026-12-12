@@ -3,7 +3,12 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { type Item, type Language } from "../catalog";
 import { templates, guideIds } from "@shortpoet/question-guides";
-import { maxNameLength, type Selection, type Collection } from "./storage";
+import {
+  maxSelectionItems,
+  maxNameLength,
+  type Selection,
+  type Collection,
+} from "./storage";
 
 export type EditorState =
   | { kind: "new" }
@@ -51,6 +56,7 @@ export default function CollectionEditor({
   );
   const canSave =
     name.trim() && !duplicate && draft.items.length + draft.guides.length > 0;
+  const full = draft.items.length >= maxSelectionItems;
   const currentItems = importing
     ? items.filter((item) => draft.items.includes(item.id))
     : items;
@@ -105,6 +111,13 @@ export default function CollectionEditor({
       {currentItems.length > 0 && (
         <fieldset>
           <legend>{es ? "Historias y vídeos" : "Stories and videos"}</legend>
+          {full && !importing && (
+            <p role="status">
+              {es
+                ? "Para añadir otro título, desmarca uno."
+                : "Uncheck a title to add another."}
+            </p>
+          )}
           {currentItems.map((item) =>
             importing ? (
               <p key={item.id}>{item[lang].title}</p>
@@ -112,6 +125,7 @@ export default function CollectionEditor({
               <label key={item.id}>
                 <input
                   type="checkbox"
+                  disabled={full && !draft.items.includes(item.id)}
                   checked={draft.items.includes(item.id)}
                   onChange={() =>
                     setDraft({
