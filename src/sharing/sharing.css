@@ -1,0 +1,58 @@
+.sharing {
+  margin-block: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.sharing summary {
+  padding: 1rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.sharing-body {
+  padding: 0 1rem 1rem;
+}
+.sharing-body,
+.sharing :is(fieldset, form, label, .received) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+}
+.sharing :is(fieldset, .received) {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 1rem;
+}
+.sharing :is(legend, h3) {
+  font-weight: 700;
+  color: var(--accent);
+}
+.sharing :is(code, pre) {
+  display: block;
+  padding: 0.6rem;
+  background: #e8eee6;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+.sharing :is(button, .file-button) {
+  max-width: 100%;
+  white-space: normal;
+}
+.sharing .file-button {
+  display: inline-flex;
+}
+.sharing input:not([type="file"]) {
+  padding: 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  max-width: 100%;
+}
+.sharing button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sharing [role="alert"] {
+  color: var(--warm);
+}

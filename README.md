@@ -16,6 +16,8 @@ El navegador guarda los ajustes, favoritos y colecciones en este dispositivo. Bo
 
 En el sitio de desarrollo, abre **Colecciones** para crear una cuenta con una llave de acceso y administrar grupos. La lectura sigue disponible sin iniciar sesión. Consulta [cuentas y permisos](docs/accounts.md).
 
+Para [compartir una colección cifrada](docs/encrypted-collections.md), compara las huellas por otra vía conocida antes de enviar. Iniciar sesión no confirma quién está al otro lado.
+
 ## Local development
 
 Use Node.js 26.13.0 and npm from the project root.
