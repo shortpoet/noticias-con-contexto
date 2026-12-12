@@ -56,6 +56,26 @@ Expect the homepage and service worker to match the local build byte for byte, s
 npm run delivery -- verify
 ```
 
+## Check encrypted sharing
+
+This step runs after: installing the locked dependencies for the reader build under test.
+
+List the selection locally. Expect one test in `account-tests/sharing.spec.ts`. This opens no browser and sends no requests.
+
+```sh
+npm run delivery -- sharing --list
+```
+
+This step runs after: the local listing and HTTPS verification of the same development build, with Playwright Chromium installed.
+
+Only the authorized development operator runs this command. It has not been run twice because it writes synthetic accounts, keys, a group and an encrypted collection to development. Signing out leaves those records in place. No Cloudflare credentials or personal accounts are needed.
+
+Expect one passing test on `https://noticias.marshmallowmeat.com` covering virtual passkeys, fingerprint confirmation, encrypted sharing and denial after removal. The check blocks service workers and redirects. It does not exercise offline caching or real passkeys.
+
+```sh
+npm run delivery -- sharing --development
+```
+
 ## Roll back the Worker
 
 This step runs after: a failed update with a known working previous fully deployed version. It cannot undo the first deployment, DNS changes or database migrations. This live change has not been run twice.

@@ -55,7 +55,10 @@ test("two readers confirm keys and share a collection before access ends", async
       await waiting.close();
     }
     await owner.driver.change(id, guest.userId, null);
-    expect((await second.request.get("/api/groups/" + id)).status()).toBe(403);
+    const denied = await second.request.get("/api/groups/" + id, {
+      maxRedirects: 0,
+    });
+    expect(denied.status()).toBe(403);
     await guest.driver.logout();
     await expectGroupCleared(second);
     const otherTab = await page.context().newPage();
