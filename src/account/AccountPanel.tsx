@@ -80,7 +80,7 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
 
 function AccountSession({ lang }: { lang: "es" | "en" }) {
   const t = labels[lang];
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>();
   const keyRevision = useSyncExternalStore(
     account.subscribe,
     account.keyRevision,
@@ -131,6 +131,7 @@ function AccountSession({ lang }: { lang: "es" | "en" }) {
   useEffect(() => {
     if (staleGroupId && !busy) void run(() => refresh(staleGroupId));
   }, [staleGroupId, busy]);
+  if (session === undefined && busy) return null;
   function changeRole(id: string, userId: string, next: Role | null) {
     if (window.confirm(t.confirm))
       void run(async () => {

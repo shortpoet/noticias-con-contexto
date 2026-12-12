@@ -18,6 +18,7 @@ export const accountChange = "accountchange";
 const sessionChanges = new BroadcastChannel(accountChange);
 let sessionRevision = 0;
 let keyRevision = 0;
+let service: "checking" | "available" | "missing" = "checking";
 let observedUserId: string | null | undefined;
 
 function invalidateGroups() {
@@ -84,9 +85,26 @@ async function request<T>(route: string, schema: z.ZodType<T>, data?: object) {
   }
   return schema.parse(await response.json());
 }
+async function fetchSession() {
+  try {
+    const current = await request("session", session.nullable());
+    service = "available";
+    return current;
+  } catch (reason) {
+    if (
+      service === "checking" &&
+      reason instanceof AccountError &&
+      reason.status === 404
+    ) {
+      service = "missing";
+      invalidateGroups();
+    }
+    throw reason;
+  }
+}
 async function readSession() {
   const revision = sessionRevision;
-  const current = await request("session", session.nullable());
+  const current = await fetchSession();
   if (revision !== sessionRevision) throw new Error("Session changed");
   const next = current ? current.userId : null;
   if (observedUserId !== undefined && observedUserId !== next) sessionChanged();
@@ -111,6 +129,7 @@ export const account = {
     return () => window.removeEventListener(accountChange, invalidate);
   },
   sessionRevision: () => sessionRevision,
+  serviceMissing: () => service === "missing",
   keyRevision: () => keyRevision,
   session: readSession,
   async register() {
