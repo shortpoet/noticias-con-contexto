@@ -37,6 +37,10 @@ async function publishKey(page: Page, groupId: string) {
   const value = await openSharing(page);
   await page.getByRole("button", { name: "Consultar mi cuenta" }).click();
   await page.getByRole("button", { name: "Publicar mi clave pública" }).click();
+  await expect(
+    page.getByRole("button", { name: "Publicar mi clave pública" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Consultar mi cuenta" }).click();
   const group = page.getByRole("button", { name: "Abrir grupo · " + groupId });
   await expect(group).toBeVisible();
   return { value, group };

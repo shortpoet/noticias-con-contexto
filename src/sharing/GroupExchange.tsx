@@ -14,6 +14,7 @@ export function GroupExchange({
   es,
   identity,
   preview,
+  checkSelection,
   review,
   account,
 }: ExchangeProps & { account: SharingAccount }) {
@@ -62,24 +63,30 @@ export function GroupExchange({
             {es ? "Mi cuenta" : "My account"} · {session.userId}
           </p>
           {session.publicKey === null ? (
-            <button
-              className="secondary"
-              onClick={() =>
-                void run(async () => {
-                  const current = await account.session();
-                  if (
-                    !current ||
-                    current.userId !== session.userId ||
-                    current.publicKey !== null
-                  )
-                    throw new Error("Account changed");
-                  await account.setPublicKey(identity.publicKey);
-                  await connect();
-                }, failed)
-              }
-            >
-              {es ? "Publicar mi clave pública" : "Publish my public key"}
-            </button>
+            <>
+              <p>
+                {es
+                  ? "Después de publicar, vuelve a consultar tu cuenta."
+                  : "After publishing, check your account again."}
+              </p>
+              <button
+                className="secondary"
+                onClick={() =>
+                  void run(async () => {
+                    const current = await account.session();
+                    if (
+                      !current ||
+                      current.userId !== session.userId ||
+                      current.publicKey !== null
+                    )
+                      throw new Error("Account changed");
+                    await account.setPublicKey(identity.publicKey);
+                  }, failed)
+                }
+              >
+                {es ? "Publicar mi clave pública" : "Publish my public key"}
+              </button>
+            </>
           ) : (
             session.groups.map((group) => (
               <button
@@ -104,23 +111,31 @@ export function GroupExchange({
               <p>
                 {member.userId} · {member.role}
               </p>
-              {member.pin ? (
-                <code>{member.pin.fingerprint}</code>
-              ) : (
-                <FingerprintCheck
-                  es={es}
-                  value={member.fingerprint}
-                  confirm={(input) =>
-                    void run(
-                      async () => {
-                        await pinMember(member, input);
-                        await load(roster.group.id);
-                      },
-                      es ? "La huella no coincide." : "Fingerprint mismatch.",
-                    )
-                  }
-                />
+              {member.fingerprint === null && (
+                <p>
+                  {es
+                    ? "Falta publicar la clave. Puedes leer envíos anteriores."
+                    : "Waiting for a key. You can read earlier messages."}
+                </p>
               )}
+              {member.fingerprint !== null &&
+                (member.pin ? (
+                  <code>{member.pin.fingerprint}</code>
+                ) : (
+                  <FingerprintCheck
+                    es={es}
+                    value={member.fingerprint}
+                    confirm={(input) =>
+                      void run(
+                        async () => {
+                          await pinMember(member, input);
+                          await load(roster.group.id);
+                        },
+                        es ? "La huella no coincide." : "Fingerprint mismatch.",
+                      )
+                    }
+                  />
+                ))}
             </div>
           ))}
           {ready && (
@@ -129,7 +144,13 @@ export function GroupExchange({
               disabled={!preview}
               onClick={() =>
                 void run(async () => {
-                  await publish(account, roster, identity, preview);
+                  await publish(
+                    account,
+                    roster,
+                    identity,
+                    preview,
+                    checkSelection,
+                  );
                   setRoster(null);
                   setSent(true);
                 }, failed)

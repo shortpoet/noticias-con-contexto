@@ -95,6 +95,9 @@ test("two passkeys, one-use challenges, membership and encrypted edits", async (
   const bob = await keyPair();
   const initial = await owner.group(id);
   await owner.key(alice.publicKey.armor());
+  expect(
+    (await owner.post("key", { publicKey: bob.publicKey.armor() })).status(),
+  ).toBe(409);
   await member.key(bob.publicKey.armor());
   const both = await member.group(id);
   expect(both.members.map((m) => m.fingerprint)).toContain(

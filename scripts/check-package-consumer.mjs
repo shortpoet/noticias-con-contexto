@@ -10,17 +10,21 @@ const compiler = fileURLToPath(
 );
 const cwd = await mkdtemp(join(tmpdir(), "package-consumer-"));
 try {
-  const archives = ["question-guides", "contact-verification"].map((name) => {
-    const root = fileURLToPath(
-      new URL("../packages/" + name + "/", import.meta.url),
-    );
+  const packages = new Map([
+    ["@shortpoet/question-guides", "packages/question-guides"],
+    ["@shortpoet/contact-verification", "packages/contact-verification"],
+    ["openpgp", "node_modules/openpgp"],
+    ["eckey-utils", "node_modules/eckey-utils"],
+  ]);
+  const archives = Array.from(packages, ([name, path]) => {
+    const root = fileURLToPath(new URL("../" + path + "/", import.meta.url));
     const packed = execFileSync(
       "npm",
       ["pack", root, "--ignore-scripts", "--json"],
       { cwd, encoding: "utf8" },
     );
     const [archive] = JSON.parse(packed);
-    assert.equal(archive.name, "@shortpoet/" + name);
+    assert.equal(archive.name, name);
     return "./" + archive.filename;
   });
   await writeFile(
@@ -32,6 +36,8 @@ try {
   run("npm", [
     "install",
     "--offline",
+    "--cache",
+    join(cwd, "cache"),
     "--ignore-scripts",
     "--no-audit",
     "--no-fund",

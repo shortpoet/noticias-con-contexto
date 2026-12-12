@@ -11,7 +11,7 @@ Si cambia una huella, detente. No uses un nombre distinto para saltar la adverte
 
 ## En un grupo
 
-En la edición con cuentas, inicia sesión y pulsa **Consultar mi cuenta**. Publica tu clave pública. Cada miembro debe publicar la suya. Abre el grupo, confirma por otra vía la cuenta y la huella de cada persona y revisa la lista completa antes de enviar. Cada envío crea una copia nueva para todos, incluido el remitente. Si cambia el grupo, vuelve a abrirlo. Para leer un envío debes conocer la clave de quien lo firmó.
+En la edición con cuentas, inicia sesión y pulsa **Consultar mi cuenta**. Publica tu clave pública una sola vez y vuelve a consultar tu cuenta. Para enviar, cada miembro debe publicar la suya. Puedes leer mensajes anteriores mientras esperas. Abre el grupo, confirma por otra vía la cuenta y la huella de cada persona y revisa la lista completa antes de enviar. Cada envío crea una copia nueva para todos, incluido el remitente. Si cambia el grupo, vuelve a abrirlo. Para leer un envío debes conocer la clave de quien lo firmó.
 
 ## Loss, privacy and recovery
 
