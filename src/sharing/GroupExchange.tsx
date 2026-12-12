@@ -35,7 +35,11 @@ export function GroupExchange({
   const failed = es
     ? "Comprueba la sesión, los permisos y las claves. Si falta o cambia una clave, no compartas. Actualiza el grupo."
     : "Check sign-in, permissions and keys. Stop sharing if a key is missing or changed. Refresh the group.";
+  const replacementFailed = es
+    ? "No se pudo confirmar el reemplazo. Vuelve a abrir el grupo y revisa la versión actual y los destinatarios antes de intentarlo de nuevo."
+    : "Could not confirm the replacement. Reopen the group and review the current version and recipients before trying again.";
   function clearGroup() {
+    clearGroupPreview();
     setRoster(null);
     setReviewed(null);
     setSent(false);
@@ -55,14 +59,14 @@ export function GroupExchange({
   }
   async function load(id: string) {
     clearGroup();
-    clearGroupPreview();
     if (!session) throw new Error("Missing account");
     setRoster(await loadRoster(account, id, session.userId, identity));
   }
   function send(previous: SharedCollection | null) {
+    const failure = previous ? replacementFailed : failed;
     return run(async () => {
+      clearGroup();
       if (!roster || !preview) throw new Error("Review a collection first");
-      setReviewed(null);
       await publish(
         account,
         roster,
@@ -71,10 +75,8 @@ export function GroupExchange({
         checkSelection,
         previous,
       );
-      if (previous) clearGroupPreview();
-      clearGroup();
       setSent(true);
-    }, failed);
+    }, failure);
   }
   function open(entry: SharedCollection) {
     return run(
