@@ -1,0 +1,46 @@
+body {
+  margin: 0;
+  background: #faf9f5;
+  color: #152f30;
+  font:
+    110%/1.55 system-ui,
+    sans-serif;
+}
+main {
+  width: min(90%, 36rem);
+  margin: 7vh auto;
+}
+header {
+  font-weight: 700;
+  color: #0b5451;
+}
+h1,
+h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin: 0.65em 0;
+}
+h2 {
+  font-size: 1.25rem;
+  margin-top: 1.8em;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 1.5rem 0 1rem;
+  border-top: 3px solid #0b5451;
+}
+dt,
+dd {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #d8dcd4;
+  margin: 0;
+}
+dd {
+  font-weight: 700;
+  text-align: right;
+  padding-left: 1rem;
+}
+#status {
+  color: #526463;
+}

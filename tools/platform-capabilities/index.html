@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Passkey capabilities</title>
+  <link rel="stylesheet" href="/page.css" />
+  <script type="module" src="/report.js"></script>
+  <main>
+    <header>Local developer check</header>
+    <h1>Passkey capabilities</h1>
+    <p>
+      This page asks the browser which WebAuthn features it supports. It never
+      creates or uses a credential.
+    </p>
+    <noscript>JavaScript is disabled. All capabilities are unknown.</noscript>
+    <dl>
+      <dt>Secure context</dt>
+      <dd id="secure">Unknown</dd>
+      <dt>WebAuthn API exposed</dt>
+      <dd id="webauthn">Unknown</dd>
+      <dt>Browser reports PRF support</dt>
+      <dd id="prf">Unknown</dd>
+    </dl>
+    <p role="status" id="status">Waiting for the browser’s report.</p>
+    <h2>What remains unverified</h2>
+    <p>
+      Even a positive result leaves the chosen passkey provider, actual secret
+      derivation, cross-device sync and recovery untested.
+    </p>
+  </main>
+</html>

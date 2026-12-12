@@ -1,0 +1,249 @@
+.guides {
+  max-width: 1060px;
+  margin: clamp(1.6rem, 4vw, 3.8rem) auto 5rem;
+  color: var(--ink);
+  font: 1.0625rem/1.55 var(--sans);
+}
+
+.guides h1,
+.guides h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 550;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.guides h1 {
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  letter-spacing: -0.04em;
+}
+
+.guides h2 {
+  font-size: clamp(1.55rem, 3vw, 2.05rem);
+  letter-spacing: -0.025em;
+}
+
+.guide-intro {
+  margin: 0.65rem 0 1.75rem;
+  color: var(--muted);
+  font-size: 1.13rem;
+}
+
+.guide-layout,
+.guide-preview {
+  border-top: 1px solid var(--line);
+  padding-top: 1.9rem;
+}
+
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(17.5rem, 1fr) 2fr;
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+
+.guide-layout form,
+.guides fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.guides legend,
+.guide-document label {
+  font-weight: 700;
+  padding: 0;
+}
+
+.guides legend {
+  margin-bottom: 0.9rem;
+}
+
+.guide-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.95rem 0.85rem;
+  margin: 0.25rem 0;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  font-weight: 550;
+}
+
+.guide-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.guide-option:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+}
+
+.guide-option:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 11%, var(--paper));
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.guide-check {
+  margin-left: auto;
+}
+
+.guides svg {
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke-width: 1.9;
+}
+
+.guides textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  padding: 1rem;
+  margin: 1rem 0 0.45rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.55rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.55;
+}
+
+.guides textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.guides details p,
+.guides [role="status"],
+.guide-document p {
+  margin: 0.3rem 0 0.7rem;
+}
+
+.guides summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.65rem 0;
+}
+
+.guide-document {
+  border-block: 1px solid var(--line);
+  margin-block: 1rem;
+  padding-block: 1.25rem;
+}
+
+.guide-document span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-top: 0.55rem;
+}
+
+.guides [role="status"]:empty {
+  margin: 0;
+}
+
+.guide-notice {
+  display: flex;
+  gap: 0.55rem;
+  color: var(--muted);
+  font-size: 1rem;
+  margin: 1rem 0 1.35rem;
+}
+
+.guide-notice svg {
+  margin-top: 0.15rem;
+}
+
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.25rem;
+}
+
+.guides button {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  font: 650 1rem/1.35 var(--sans);
+  cursor: pointer;
+}
+
+.guides .guide-primary {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.guides .guide-outline,
+.guides .guide-link {
+  background: transparent;
+  color: var(--accent);
+}
+
+.guides .guide-outline {
+  border-color: currentColor;
+}
+
+.guides .guide-link {
+  padding-inline: 0;
+}
+
+.guides button:hover:enabled,
+.guides summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.guides button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.guide-preview {
+  max-width: 46rem;
+  padding-top: 0.8rem;
+}
+
+.guide-preview h2 {
+  margin-top: 0.65rem;
+}
+
+.guides :is(button, summary, textarea):focus-visible,
+.guide-option:has(input:focus-visible) {
+  outline: 3px solid var(--warm);
+  outline-offset: 3px;
+}
+
+.guides [tabindex="-1"] {
+  scroll-margin-top: 7rem;
+}
+
+@media (max-width: 760px) {
+  .guide-layout {
+    grid-template-columns: 1fr;
+    padding-top: 1rem;
+  }
+
+  .guides legend {
+    margin-bottom: 0.35rem;
+  }
+
+  .guide-option {
+    padding-block: 0.65rem;
+  }
+}

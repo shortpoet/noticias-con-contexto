@@ -1,0 +1,15 @@
+{
+ "name": "Noticias con contexto",
+ "short_name": "Noticias",
+ "start_url": "/",
+ "scope": "/",
+ "lang": "es",
+ "display": "standalone",
+ "theme_color": "#faf9f5",
+ "background_color": "#faf9f5",
+ "icons": [
+   {"src":"/mark.svg","type":"image/svg+xml","sizes":"any","purpose":"any"},
+   {"src":"/icon-192.png","type":"image/png","sizes":"192x192","purpose":"any maskable"},
+   {"src":"/icon-512.png","type":"image/png","sizes":"512x512","purpose":"any maskable"}
+ ]
+}
