@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { developmentOrigin, resolveDevelopmentResources } from "./resources.mjs";
+import {
+  developmentOrigin,
+  resolveDevelopmentResources,
+} from "./resources.mjs";
 import { localOrigin, smokeLocalWorker, verifyReaderOrigin } from "./smoke.mjs";
 import target from "./target.json" with { type: "json" };
 

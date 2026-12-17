@@ -25,12 +25,19 @@ async function api(request: Request, url: URL, env: Env) {
     body = await parseBody(request);
     if (path === "/api/logout") return logout(env.DB, token);
     for (const ceremony of ["login", "register"] as const) {
-      if (path === `/api/${ceremony}/options`) return beginPasskeyCeremony(env, ceremony);
+      if (path === `/api/${ceremony}/options`)
+        return beginPasskeyCeremony(env, ceremony);
       if (path === `/api/${ceremony}/verify`)
         return finishPasskeyCeremony(env, request, ceremony, body);
     }
   }
-  return routeSignedInRequest(env.DB, requireValue(token, 401), path, method, body);
+  return routeSignedInRequest(
+    env.DB,
+    requireValue(token, 401),
+    path,
+    method,
+    body,
+  );
 }
 
 export default {

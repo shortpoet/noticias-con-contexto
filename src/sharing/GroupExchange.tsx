@@ -131,7 +131,10 @@ function GroupControls({
         if (!roster) throw new Error("Missing group");
         const pin = senderPin(roster, entry);
         if (!pin) throw new Error("Sender unverified");
-        await review(() => readSharedCollection(account, roster, identity, entry), pin);
+        await review(
+          () => readSharedCollection(account, roster, identity, entry),
+          pin,
+        );
         if (isOwnGroupMessage(roster, entry)) setReviewed(entry);
       },
       es
