@@ -15,7 +15,7 @@ type MemberKey = {
   fingerprint: string | null;
 };
 type Session = MemberKey & { groups: { id: string; role: Role }[] };
-type SharedCollection = {
+export type SharedCollection = {
   id: string;
   version: number;
   ciphertext: string;
@@ -30,6 +30,7 @@ export type Group = {
 
 export interface SharingAccount {
   subscribe(invalidate: () => void): () => void;
+  sessionRevision(): number;
   session(): Promise<Session | null>;
   setPublicKey(publicKey: string): Promise<void>;
   group(id: string): Promise<Group>;
@@ -109,19 +110,38 @@ export async function pinMember(
 const payload = z.strictObject({
   groupId: z.string(),
   id: z.string(),
-  version: z.number().int(),
+  version: z.int().positive(),
   senderId: z.string(),
   selection: z.string(),
 });
 
-export async function publish(
+export function senderPin(roster: Roster, entry: SharedCollection) {
+  return roster.members.find((member) => member.userId === entry.senderId)?.pin;
+}
+
+export function isOwnGroupMessage(roster: Roster, entry: SharedCollection) {
+  return entry.senderId === roster.userId;
+}
+
+function sameCollection(stored: SharedCollection, expected: SharedCollection) {
+  return (
+    stored.id === expected.id &&
+    stored.version === expected.version &&
+    stored.senderId === expected.senderId &&
+    stored.ciphertext === expected.ciphertext
+  );
+}
+
+export async function publishSharedCollection(
   account: SharingAccount,
   roster: Roster,
   identity: UnlockedIdentity,
   selection: string,
   checkSelection: () => void,
+  previous: SharedCollection | null,
 ) {
   const { userId, group, members } = roster;
+  const revision = account.sessionRevision();
   const author = members.find((member) => member.userId === userId);
   if (
     !author ||
@@ -129,15 +149,21 @@ export async function publish(
     author.pin?.fingerprint !== identity.fingerprint
   )
     throw new Error("Cannot write");
+  if (previous && !group.collections.includes(previous))
+    throw new Error("Collection not in reviewed group");
+  if (previous && !isOwnGroupMessage(roster, previous))
+    throw new Error("Only the sender can replace a message in this group");
   const recipients = members.map(({ pin }) => {
     if (!pin) throw new Error("Unconfirmed recipient");
     return pin;
   });
-  const id = crypto.randomUUID();
+  const id = previous ? previous.id : crypto.randomUUID();
+  const expectedVersion = previous ? previous.version : 0;
+  const version = expectedVersion + 1;
   const body = JSON.stringify({
     groupId: group.id,
     id,
-    version: 1,
+    version,
     senderId: userId,
     selection,
   });
@@ -149,23 +175,33 @@ export async function publish(
     (await checkedKey(current)).fingerprint !== identity.fingerprint
   )
     throw new Error("Account changed");
+  if (account.sessionRevision() !== revision)
+    throw new Error("Session changed");
   checkSelection();
-  const stored = await account.save(group, id, 0, ciphertext);
-  if (stored.id !== id || stored.senderId !== userId || stored.version !== 1)
+  const stored = await account.save(group, id, expectedVersion, ciphertext);
+  if (!sameCollection(stored, { id, version, senderId: userId, ciphertext }))
     throw new Error("Unexpected saved collection");
 }
 
-export async function readShared(
+export async function readSharedCollection(
+  account: SharingAccount,
   roster: Roster,
   identity: UnlockedIdentity,
   entry: SharedCollection,
 ) {
-  const sender = roster.members.find(
-    (member) => member.userId === entry.senderId,
-  );
-  if (!sender?.pin) throw new Error("Unknown sender");
-  const text = await decryptFrom(entry.ciphertext, identity, sender.pin);
+  const pin = senderPin(roster, entry);
+  if (!pin) throw new Error("Unknown sender");
+  const text = await decryptFrom(entry.ciphertext, identity, pin);
   const data = payload.parse(JSON.parse(text));
+  const current = await account.group(roster.group.id);
+  const stored = current.collections.find((row) => row.id === entry.id);
+  if (
+    current.id !== roster.group.id ||
+    current.revision !== roster.group.revision ||
+    !stored ||
+    !sameCollection(stored, entry)
+  )
+    throw new Error("Refresh the group before opening this collection");
   if (
     data.groupId !== roster.group.id ||
     data.id !== entry.id ||

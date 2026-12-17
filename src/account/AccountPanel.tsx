@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   account,
   AccountError,
@@ -70,9 +70,27 @@ const labels = {
 };
 
 export function AccountPanel({ lang }: { lang: "es" | "en" }) {
+  const revision = useSyncExternalStore(
+    account.subscribe,
+    account.sessionRevision,
+  );
+  if (location.protocol === "file:") return null;
+  return <AccountSession key={revision} lang={lang} />;
+}
+
+function AccountSession({ lang }: { lang: "es" | "en" }) {
   const t = labels[lang];
-  const [session, setSession] = useState<Session | null>(null);
-  const [group, setGroup] = useState<Group | null>(null);
+  const [session, setSession] = useState<Session | null>();
+  const keyRevision = useSyncExternalStore(
+    account.subscribe,
+    account.keyRevision,
+  );
+  const [roster, setRoster] = useState<{
+    group: Group;
+    keyRevision: number;
+  } | null>(null);
+  const group = roster?.keyRevision === keyRevision ? roster.group : null;
+  const staleGroupId = group ? undefined : roster?.group.id;
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
@@ -84,12 +102,16 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
   const owners = group?.members.filter(
     (member) => member.role === "owner",
   ).length;
-  async function refresh(id?: string) {
-    setGroup(null);
+  async function loadAccount(id?: string) {
+    setRoster(null);
     const current = await account.session();
     setSession(current);
     if (id && current?.groups.some((g) => g.id === id))
-      setGroup(await account.group(id));
+      setRoster({ group: await account.group(id), keyRevision });
+  }
+  function refreshGroups(id?: string) {
+    account.invalidateGroups();
+    return run(() => loadAccount(id));
   }
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -100,7 +122,7 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
     } catch (reason) {
       if (reason instanceof AccountError && reason.status === 401) {
         setSession(null);
-        setGroup(null);
+        setRoster(null);
         setError(t.expired);
       } else setError(reason instanceof TypeError ? t.unavailable : t.failed);
     } finally {
@@ -108,15 +130,17 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
     }
   }
   useEffect(() => {
-    if (location.protocol === "file:") return;
-    void run(() => refresh());
+    void run(() => loadAccount());
   }, []);
-  if (location.protocol === "file:") return null;
+  useEffect(() => {
+    if (staleGroupId && !busy) void run(() => loadAccount(staleGroupId));
+  }, [staleGroupId, busy]);
+  if (session === undefined && busy) return null;
   function changeRole(id: string, userId: string, next: Role | null) {
     if (window.confirm(t.confirm))
       void run(async () => {
         await account.member(id, userId, next);
-        await refresh(id);
+        await loadAccount(id);
       });
   }
   return (
@@ -130,23 +154,13 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
               {t.you} · <code>{session.userId}</code>
             </p>
             <div className="choices">
-              <button
-                className="secondary"
-                onClick={() =>
-                  run(async () => {
-                    await account.logout();
-                    setSession(null);
-                    setGroup(null);
-                    setCode("");
-                  })
-                }
-              >
+              <button className="secondary" onClick={() => run(account.logout)}>
                 {t.logout}
               </button>
               <button
                 className="primary"
                 onClick={() =>
-                  run(async () => refresh((await account.create()).id))
+                  run(async () => loadAccount((await account.create()).id))
                 }
               >
                 {t.create}
@@ -158,7 +172,7 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
                 void run(async () => {
                   const joined = await account.join(code.trim());
                   setCode("");
-                  await refresh(joined.id);
+                  await loadAccount(joined.id);
                 });
               }}
             >
@@ -180,7 +194,7 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
                 <button
                   key={g.id}
                   aria-pressed={g.id === group?.id}
-                  onClick={() => run(() => refresh(g.id))}
+                  onClick={() => refreshGroups(g.id)}
                 >
                   {t.group} {g.id.slice(0, 8)} · {t.roles[g.role]}
                 </button>
@@ -287,33 +301,17 @@ export function AccountPanel({ lang }: { lang: "es" | "en" }) {
           </>
         ) : (
           <div className="choices">
-            <button
-              className="primary"
-              onClick={() =>
-                run(async () => {
-                  await account.login();
-                  await refresh();
-                })
-              }
-            >
+            <button className="primary" onClick={() => run(account.login)}>
               {t.login}
             </button>
-            <button
-              className="secondary"
-              onClick={() =>
-                run(async () => {
-                  await account.register();
-                  await refresh();
-                })
-              }
-            >
+            <button className="secondary" onClick={() => run(account.register)}>
               {t.register}
             </button>
           </div>
         )}
         <button
           className="text-button"
-          onClick={() => run(() => refresh(group?.id))}
+          onClick={() => refreshGroups(group?.id)}
         >
           {t.refresh}
         </button>

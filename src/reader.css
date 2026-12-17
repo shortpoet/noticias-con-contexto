@@ -186,7 +186,7 @@ nav a[aria-current]:after {
 }
 .icon-button:hover,
 .secondary:hover,
-.choices button:hover,
+:where(.choices) button:hover,
 .file-button:hover {
   background: #e1eae5;
 }
@@ -500,7 +500,7 @@ main {
   background: #103b3a;
 }
 .secondary,
-.choices button,
+:where(.choices) button,
 .file-button {
   border: 1px solid #bfc9c4;
   color: var(--accent);

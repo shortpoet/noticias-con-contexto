@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -19,6 +19,7 @@ import {
   downloadSelection,
   importSelection,
   loadCollections,
+  observeCollections,
   previewSelection,
   saveCollections,
   type Collection,
@@ -35,7 +36,8 @@ interface Props {
 type Panel =
   | EditorState
   | { kind: "delete"; collection: Collection }
-  | { kind: "preview"; json: string };
+  | { kind: "preview"; name: string; json: string }
+  | { kind: "outdated" };
 
 export default function Collections({ lang, items, open, startGuide }: Props) {
   const es = lang === "es";
@@ -44,12 +46,38 @@ export default function Collections({ lang, items, open, startGuide }: Props) {
   const [reading, setReading] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<"failed" | "changed" | null>(null);
+  const refreshLibrary = useCallback(() => {
+    if (panel && panel.kind !== "preview") return;
+    const current = loadCollections();
+    setLibrary(current);
+    if (!panel) return;
+    if (!current) {
+      setPanel(null);
+      return;
+    }
+    const selected = current.find((row) => row.name === panel.name);
+    if (selected && previewSelection(selected.selection, items) === panel.json)
+      return panel.json;
+    setPanel({ kind: "outdated" });
+  }, [items, panel]);
+
+  useEffect(() => {
+    refreshLibrary();
+    return observeCollections(refreshLibrary);
+  }, [refreshLibrary]);
+
+  function downloadPreview() {
+    const json = refreshLibrary();
+    if (json) downloadSelection(json);
+  }
+
   const titles = {
     new: es ? "Nueva colección" : "New collection",
     edit: es ? "Editar colección" : "Edit collection",
     import: es ? "Revisar colección" : "Review collection",
     delete: es ? "¿Eliminar colección?" : "Delete collection?",
     preview: es ? "Vista previa del archivo" : "File preview",
+    outdated: es ? "Colección modificada" : "Collection changed",
   };
   const failed = es
     ? "No se han podido guardar las colecciones. Comprueba el espacio y los permisos de este navegador."
@@ -195,7 +223,7 @@ export default function Collections({ lang, items, open, startGuide }: Props) {
                 <button
                   className="secondary"
                   disabled={reading}
-                  onClick={() => show({ kind: "preview", json })}
+                  onClick={() => show({ kind: "preview", name, json })}
                 >
                   <Download size={18} />
                   {es ? "Preparar archivo" : "Prepare file"}
@@ -243,6 +271,12 @@ export default function Collections({ lang, items, open, startGuide }: Props) {
                   </button>
                 </div>
               </>
+            ) : panel.kind === "outdated" ? (
+              <p role="alert">
+                {es
+                  ? "La colección cambió o se eliminó. Cierra esta ventana y revisa tus colecciones."
+                  : "The collection changed or was deleted. Close this window and review your collections."}
+              </p>
             ) : panel.kind === "preview" ? (
               <>
                 <p>
@@ -256,10 +290,7 @@ export default function Collections({ lang, items, open, startGuide }: Props) {
                     ? "Guárdalo y decide tú a quién enviarlo."
                     : "Save the file and choose who receives it."}
                 </p>
-                <button
-                  className="primary"
-                  onClick={() => downloadSelection(panel.json)}
-                >
+                <button className="primary" onClick={downloadPreview}>
                   <Download size={19} />
                   {es ? "Descargar archivo" : "Download file"}
                 </button>

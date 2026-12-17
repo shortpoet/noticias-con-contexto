@@ -25,13 +25,13 @@ CREATE TABLE sessions (
 ) STRICT;
 CREATE INDEX session_expiry ON sessions(expires);
 
-CREATE TABLE households (
+CREATE TABLE groups (
   id TEXT PRIMARY KEY NOT NULL,
   revision INTEGER NOT NULL DEFAULT 0
 ) STRICT;
 
 CREATE TABLE memberships (
-  groupId TEXT NOT NULL REFERENCES households(id),
+  groupId TEXT NOT NULL REFERENCES groups(id),
   userId TEXT NOT NULL REFERENCES accounts(id),
   role TEXT NOT NULL CHECK (role IN ('owner','editor','reader')),
   PRIMARY KEY(groupId,userId)
@@ -40,7 +40,7 @@ CREATE INDEX user_groups ON memberships(userId);
 
 CREATE TABLE invitations (
   digest TEXT PRIMARY KEY NOT NULL,
-  groupId TEXT NOT NULL REFERENCES households(id),
+  groupId TEXT NOT NULL REFERENCES groups(id),
   role TEXT NOT NULL CHECK (role IN ('editor','reader')),
   expires INTEGER NOT NULL,
   redeemedBy TEXT REFERENCES accounts(id)
@@ -55,7 +55,7 @@ CREATE TRIGGER consume_invitation AFTER UPDATE OF redeemedBy ON invitations BEGI
 END;
 
 CREATE TABLE collections (
-  groupId TEXT NOT NULL REFERENCES households(id),
+  groupId TEXT NOT NULL REFERENCES groups(id),
   id TEXT NOT NULL,
   version INTEGER NOT NULL CHECK(version > 0),
   senderId TEXT NOT NULL REFERENCES accounts(id),
@@ -64,20 +64,20 @@ CREATE TABLE collections (
 ) STRICT;
 
 CREATE TRIGGER member_joined AFTER INSERT ON memberships BEGIN
-  UPDATE households SET revision = revision + 1 WHERE id = NEW.groupId;
+  UPDATE groups SET revision = revision + 1 WHERE id = NEW.groupId;
 END;
 
 CREATE TRIGGER member_left AFTER DELETE ON memberships BEGIN
-  UPDATE households SET revision = revision + 1 WHERE id = OLD.groupId;
+  UPDATE groups SET revision = revision + 1 WHERE id = OLD.groupId;
   DELETE FROM invitations WHERE groupId = OLD.groupId;
 END;
 
 CREATE TRIGGER role_changed AFTER UPDATE OF role ON memberships WHEN NEW.role <> OLD.role BEGIN
-  UPDATE households SET revision = revision + 1 WHERE id = OLD.groupId;
+  UPDATE groups SET revision = revision + 1 WHERE id = OLD.groupId;
   DELETE FROM invitations WHERE groupId = OLD.groupId AND OLD.role = 'owner';
 END;
 
 CREATE TRIGGER key_changed AFTER UPDATE OF publicKey ON accounts WHEN NEW.publicKey IS NOT OLD.publicKey BEGIN
-  UPDATE households SET revision = revision + 1
+  UPDATE groups SET revision = revision + 1
     WHERE id IN (SELECT groupId FROM memberships WHERE userId = NEW.id);
 END;

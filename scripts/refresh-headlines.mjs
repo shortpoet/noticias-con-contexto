@@ -1,7 +1,7 @@
 import { readFile, writeFile, rename, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { headlines, publishers } from "../src/catalog.ts";
-import { update } from "./feed.mjs";
+import { updateHeadlines } from "./feed.mjs";
 
 async function download([source, { feed }]) {
   const response = await fetch(feed, {
@@ -26,7 +26,7 @@ const previous = headlines.parse(JSON.parse(await readFile(file, "utf8")));
 const feeds = Object.fromEntries(
   await Promise.all(Object.entries(publishers).map(download)),
 );
-const next = update(previous.entries, feeds, new Date().toISOString());
+const next = updateHeadlines(previous.entries, feeds, new Date().toISOString());
 try {
   await writeFile(temporary, JSON.stringify(next, null, 2) + "\n", {
     flag: "wx",

@@ -141,8 +141,9 @@ test("two passkeys, one-use challenges, membership and encrypted edits", async (
   await owner.change(id, member.userId, "editor");
   const editors = await member.group(id);
   const edit = payload(editors, 1);
-  expect((await member.post(submit, edit)).status()).toBe(200);
   expect((await member.post(submit, edit)).status()).toBe(409);
+  expect((await owner.post(submit, edit)).status()).toBe(200);
+  expect((await owner.post(submit, edit)).status()).toBe(409);
   expect(
     (await member.post(route + "/invite", { role: "reader" })).status(),
   ).toBe(403);

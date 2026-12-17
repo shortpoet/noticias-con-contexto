@@ -65,6 +65,9 @@ function Exchange({
     sender: Contact;
     library: Collection[];
   } | null>(null);
+  function clearGroupPreview() {
+    setIncoming((previous) => (previous?.origin === "group" ? null : previous));
+  }
   const [error, setError] = useState(false);
   const failure = es
     ? "Revisa las colecciones y el espacio del navegador. Vuelve a cargar la página."
@@ -74,9 +77,7 @@ function Exchange({
       account?.subscribe(() => {
         revision.current++;
         setGeneration(revision.current);
-        setIncoming((previous) =>
-          previous?.origin === "group" ? null : previous,
-        );
+        clearGroupPreview();
       }),
     [account],
   );
@@ -136,10 +137,13 @@ function Exchange({
       <FileExchange {...exchange} review={reviewer("file")} />
       {account && (
         <GroupExchange
-          key={generation}
+          key={account.sessionRevision()}
+          generation={generation}
+          isCurrent={() => generation === revision.current}
           {...exchange}
           review={reviewer("group")}
           account={account}
+          clearGroupPreview={clearGroupPreview}
         />
       )}
       {incoming && (
@@ -173,7 +177,7 @@ function Exchange({
   );
 }
 
-export default function KeyManager(props: Props) {
+export default function PrivateKeyUnlock(props: Props) {
   const es = props.lang === "es";
   const [identity, setIdentity] = useState<UnlockedIdentity | null>(null);
   const [key, setKey] = useState(storedKey);

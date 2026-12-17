@@ -2,13 +2,15 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resources } from "./resources.mjs";
-import { localOrigin, smoke, verify } from "./smoke.mjs";
+import {
+  developmentOrigin,
+  resolveDevelopmentResources,
+} from "./resources.mjs";
+import { localOrigin, smokeLocalWorker, verifyReaderOrigin } from "./smoke.mjs";
 import target from "./target.json" with { type: "json" };
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const cli = join(root, "node_modules/wrangler/bin/wrangler.js");
-const origin = "https://" + target.hostname;
 const local = ["dry-run", "smoke"];
 const mutations = ["provision", "migrate", "deploy", "rollback"];
 
@@ -31,7 +33,7 @@ async function writeConfig(directory, databaseId, isLocalServer) {
       binding: "ASSETS",
       run_worker_first: ["/api/*"],
     },
-    vars: { APP_ORIGIN: isLocalServer ? localOrigin : origin },
+    vars: { APP_ORIGIN: isLocalServer ? localOrigin : developmentOrigin },
     d1_databases: [
       {
         binding: "DB",
@@ -73,7 +75,7 @@ async function run(action, directory, binding) {
   if (action === "smoke") {
     const persistence = ["--persist-to", join(directory, "state")];
     wrangler(...migrate, "--local", ...persistence);
-    return smoke(cli, options, config, persistence);
+    return smokeLocalWorker(cli, options, config, persistence);
   }
   if (action === "rollback")
     return wrangler(
@@ -90,8 +92,27 @@ async function run(action, directory, binding) {
   }
 }
 
+function sharing(confirmation) {
+  const playwright = fileURLToPath(import.meta.resolve("@playwright/test/cli"));
+  const config = join(import.meta.dirname, "sharing.config.mjs");
+  const args = ["test", "--config", config];
+  if (confirmation === "--list") args.push("--list");
+  else if (confirmation !== "--development")
+    throw new Error("Use sharing --list or sharing --development.");
+  execFileSync(process.execPath, [playwright, ...args], {
+    cwd: root,
+    stdio: "inherit",
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      NOTICIAS_DEV_SHARING: developmentOrigin,
+    },
+  });
+}
+
 async function main(args) {
   const [action, confirmation] = args;
+  if (action === "sharing" && args.length === 2) return sharing(confirmation);
   const changes = mutations.includes(action);
   const readOnly =
     [...local, "check", "verify"].includes(action) && args.length === 1;
@@ -99,13 +120,13 @@ async function main(args) {
     changes && args.length === 2 && confirmation === "--development";
   if (!readOnly && !confirmed) {
     throw new Error(
-      "Use dry-run, smoke, check or verify. Changes require provision, migrate, deploy or rollback followed by --development.",
+      "Use dry-run, smoke, check, verify or sharing --list. Changes require provision, migrate, deploy, rollback or sharing followed by --development.",
     );
   }
-  if (action === "verify") return verify(origin);
+  if (action === "verify") return verifyReaderOrigin(developmentOrigin);
   const binding = local.includes(action)
     ? { databaseId: crypto.randomUUID() }
-    : await resources(action);
+    : await resolveDevelopmentResources(action);
   if (action === "check" || action === "provision") return;
   const scratch = join(root, ".volatile");
   await mkdir(scratch, { recursive: true });

@@ -9,7 +9,7 @@ export type SharingProps = {
   items: Item[];
   account?: SharingAccount;
 };
-const Exchange = lazy(() => import("./Exchange"));
+const PrivateKeyUnlock = lazy(() => import("./PrivateKeyUnlock"));
 
 export function SharingPanel(props: SharingProps) {
   const [open, setOpen] = useState(false);
@@ -26,7 +26,7 @@ export function SharingPanel(props: SharingProps) {
             <Suspense
               fallback={<p role="status">{es ? "Abriendo…" : "Opening…"}</p>}
             >
-              <Exchange {...props} />
+              <PrivateKeyUnlock {...props} />
             </Suspense>
           ) : (
             <p role="alert">

@@ -1,6 +1,14 @@
 import { z } from "zod";
 import target from "./target.json" with { type: "json" };
 
+export const developmentOrigin = "https://" + target.hostname;
+
+export function sharingOrigin(confirmation) {
+  if (confirmation !== developmentOrigin)
+    throw new Error("Use delivery sharing for the development origin only.");
+  return developmentOrigin;
+}
+
 const identifier = z.string().regex(/^[a-f0-9]{32}$/);
 const zoneSchema = z.object({
   id: identifier,
@@ -45,7 +53,7 @@ async function checkHostname(request, account, zone) {
   return false;
 }
 
-export async function resources(action) {
+export async function resolveDevelopmentResources(action) {
   const selected = identifier.safeParse(process.env.NOTICIAS_DEV_ACCOUNT_ID);
   if (!selected.success)
     throw new Error(

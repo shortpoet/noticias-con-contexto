@@ -72,17 +72,20 @@ export const headline = z
     published: z.iso.datetime(),
     topic: entry.shape.topic,
   })
-  .refine(({ source, url }) => {
-    const article = new URL(url);
-    return (
-      article.origin === new URL(publishers[source].feed).origin &&
-      !article.hash &&
-      !article.search &&
-      (source === "SINC"
-        ? /^\/Noticias\/.+/.test(article.pathname)
-        : /^\/\d{4}\/\d{2}\/\d{2}\/.+/.test(article.pathname))
-    );
-  });
+  .refine(
+    ({ source, url }) => {
+      const article = new URL(url);
+      return (
+        article.origin === new URL(publishers[source].feed).origin &&
+        !article.hash &&
+        !article.search &&
+        (source === "SINC"
+          ? /^\/Noticias\/.+/.test(article.pathname)
+          : /^\/\d{4}\/\d{2}\/\d{2}\/.+/.test(article.pathname))
+      );
+    },
+    { path: ["url"] },
+  );
 export const headlines = z
   .strictObject({
     refreshed: z.iso.datetime(),

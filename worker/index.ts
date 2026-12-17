@@ -1,6 +1,11 @@
 import { ZodError } from "zod";
-import { current, privateApi } from "./groups";
-import { begin, cookieDigest, finish, logout } from "./passkeys";
+import { currentSession, routeSignedInRequest } from "./groups";
+import {
+  beginPasskeyCeremony,
+  cookieDigest,
+  finishPasskeyCeremony,
+  logout,
+} from "./passkeys";
 import { json, parseBody, Rejection, requireValue, type Env } from "./http";
 
 async function api(request: Request, url: URL, env: Env) {
@@ -9,7 +14,7 @@ async function api(request: Request, url: URL, env: Env) {
   const path = url.pathname;
   const token = await cookieDigest(request);
   if (method === "GET" && path === "/api/session")
-    return current(env.DB, token);
+    return currentSession(env.DB, token);
   let body: unknown;
   if (method === "POST") {
     if (
@@ -20,12 +25,19 @@ async function api(request: Request, url: URL, env: Env) {
     body = await parseBody(request);
     if (path === "/api/logout") return logout(env.DB, token);
     for (const ceremony of ["login", "register"] as const) {
-      if (path === `/api/${ceremony}/options`) return begin(env, ceremony);
+      if (path === `/api/${ceremony}/options`)
+        return beginPasskeyCeremony(env, ceremony);
       if (path === `/api/${ceremony}/verify`)
-        return finish(env, request, ceremony, body);
+        return finishPasskeyCeremony(env, request, ceremony, body);
     }
   }
-  return privateApi(env.DB, requireValue(token, 401), path, method, body);
+  return routeSignedInRequest(
+    env.DB,
+    requireValue(token, 401),
+    path,
+    method,
+    body,
+  );
 }
 
 export default {

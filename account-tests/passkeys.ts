@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   group,
   groupRef,
@@ -7,7 +7,23 @@ import {
   type Role,
 } from "../src/account/contracts";
 
+const noRedirects = { maxRedirects: 0 };
+
+async function restrictDevelopmentRequests(page: Page, origin: string) {
+  await page.context().route("**/*", async (route) => {
+    if (new URL(route.request().url()).origin !== origin)
+      return route.abort("blockedbyclient");
+    const response = await route.fetch(noRedirects);
+    if (response.status() >= 300 && response.status() < 400)
+      return route.abort("blockedbyclient");
+    await route.fulfill({ response });
+  });
+}
+
 export async function virtualPasskey(page: Page) {
+  const { baseURL } = test.info().project.use;
+  if (baseURL?.startsWith("https://"))
+    await restrictDevelopmentRequests(page, baseURL);
   const protocol = await page.context().newCDPSession(page);
   await protocol.send("WebAuthn.enable");
   await protocol.send("WebAuthn.addVirtualAuthenticator", {
@@ -27,6 +43,7 @@ export function accountDriver(page: Page) {
   const path = (route: string) => origin + "/api/" + route;
   async function post(route: string, data: object = {}) {
     return page.request.post(path(route), {
+      ...noRedirects,
       headers: { Origin: origin, "X-Reader": "1" },
       data,
     });
@@ -34,7 +51,7 @@ export function accountDriver(page: Page) {
   async function read(route: string, data?: object): Promise<unknown> {
     const response = data
       ? await post(route, data)
-      : await page.request.get(path(route));
+      : await page.request.get(path(route), noRedirects);
     expect(response.status()).toBe(200);
     return response.json();
   }

@@ -13,7 +13,7 @@ test("D1 schema consumes one invite, checks expiry and preserves a final owner",
       ),
     );
     db.exec(`INSERT INTO accounts(id,credential,passkey,counter) VALUES ('a','A',X'01',0),('b','B',X'02',0),('c','C',X'03',0);
-      INSERT INTO households(id) VALUES('home');
+      INSERT INTO groups(id) VALUES('home');
       INSERT INTO memberships VALUES('home','a','owner');
       INSERT INTO sessions VALUES ('stale','a',unixepoch()-1),('admin','a',unixepoch()+60),('guest','b',unixepoch()+60),('other','c',unixepoch()+60);
       INSERT INTO invitations(digest,groupId,role,expires) VALUES
@@ -36,7 +36,7 @@ test("D1 schema consumes one invite, checks expiry and preserves a final owner",
     });
     expect(accept.get({ 1: "other", 2: "unused" })).toBeUndefined();
     expect(
-      db.prepare("SELECT revision FROM households WHERE id='home'").get(),
+      db.prepare("SELECT revision FROM groups WHERE id='home'").get(),
     ).toMatchObject({ revision: 4 });
   } finally {
     db.close();

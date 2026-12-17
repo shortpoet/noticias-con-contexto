@@ -11,12 +11,33 @@ export default defineConfig({
   preview: { headers: securityHeaders },
   plugins: [
     {
-      name: "static-security-headers",
-      transformIndexHtml(html) {
-        return html
-          .replace('href="./.kept/Noticias.html"', 'href="./Noticias.html"')
-          .replace('href="./public/launch.css"', 'href="./launch.css"');
+      name: "disk-launcher",
+      generateBundle: {
+        order: "post",
+        handler(_, bundle) {
+          const index = bundle["index.html"];
+          if (index?.type !== "asset" || typeof index.source !== "string")
+            throw new Error("Missing reader HTML");
+          const script = /<script id="disk-launcher">([\s\S]*?)<\/script>/.exec(
+            index.source,
+          );
+          if (!script?.[1]) throw new Error("Missing disk launcher");
+          this.emitFile({
+            type: "asset",
+            fileName: "launch.js",
+            source: script[1].replace(
+              "./.kept/Noticias.html",
+              "./Noticias.html",
+            ),
+          });
+          index.source = index.source
+            .replace(script[0], '<script src="./launch.js"></script>')
+            .replace('href="./public/launch.css"', 'href="./launch.css"');
+        },
       },
+    },
+    {
+      name: "static-security-headers",
       generateBundle() {
         const lines = Object.entries(securityHeaders).map(
           ([name, value]) => "  " + name + ": " + value,
