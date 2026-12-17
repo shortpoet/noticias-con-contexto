@@ -13,10 +13,10 @@ Si cambia una huella, detente. No uses un nombre distinto para saltar la adverte
 
 Inicia sesión en la edición con cuentas y pulsa **Consultar mi cuenta**. Publica tu clave pública una sola vez y vuelve a consultar tu cuenta. Pulsa **Abrir grupo** y confirma por otra vía la cuenta y la huella completa de cada persona. Mientras falte una clave, puedes abrir envíos anteriores cifrados para ti si ya verificaste la huella del remitente.
 
-Los propietarios y editores pueden crear y reemplazar envíos. Los lectores solo pueden abrirlos y guardar copias locales. Para enviar, verifica las claves de todos los miembros, elige **Buscar colecciones locales** y pulsa **Revisar** junto a la colección. Comprueba los identificadores y la lista de destinatarios, que te incluye a ti.
+Los propietarios y editores pueden crear envíos. Solo quien hizo un envío puede reemplazarlo. Los demás propietarios y editores pueden crear uno nuevo. Los lectores solo pueden abrirlos y guardar copias locales. Para enviar, verifica las claves de todos los miembros, elige **Buscar colecciones locales** y pulsa **Revisar** junto a la colección. Comprueba los identificadores y la lista de destinatarios, que te incluye a ti.
 
 - **Crear un envío independiente.** Pulsa **Aprobar destinatarios y enviar cifrado**. Los envíos anteriores se conservan.
-- **Reemplazar un envío del grupo.** Pulsa **Abrir envío de** y revisa el contenido firmado. Comprueba el identificador y la versión del envío que vas a sustituir. Pulsa **Aprobar destinatarios y reemplazar envío** para publicar la selección local como la siguiente versión del mismo envío. Las copias que otras personas ya guardaron no cambian.
+- **Reemplazar un envío del grupo.** Solo puedes reemplazar un envío que hiciste tú. Pulsa **Abrir envío de** y revisa el contenido firmado. Comprueba el identificador y la versión del envío que vas a sustituir. Pulsa **Aprobar destinatarios y reemplazar envío** para publicar la selección local como la siguiente versión del mismo envío. Las copias que otras personas ya guardaron no cambian.
 
 Si alguien cambia el grupo o reemplaza el envío antes que tú, el servicio rechaza la actualización. Pulsa **Abrir grupo** de nuevo, comprueba los destinatarios y abre la versión actual antes de decidir si quieres reemplazarla.
 
