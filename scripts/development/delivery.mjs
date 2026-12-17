@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { developmentOrigin, resources } from "./resources.mjs";
-import { localOrigin, smoke, verify } from "./smoke.mjs";
+import { developmentOrigin, resolveDevelopmentResources } from "./resources.mjs";
+import { localOrigin, smokeLocalWorker, verifyReaderOrigin } from "./smoke.mjs";
 import target from "./target.json" with { type: "json" };
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -72,7 +72,7 @@ async function run(action, directory, binding) {
   if (action === "smoke") {
     const persistence = ["--persist-to", join(directory, "state")];
     wrangler(...migrate, "--local", ...persistence);
-    return smoke(cli, options, config, persistence);
+    return smokeLocalWorker(cli, options, config, persistence);
   }
   if (action === "rollback")
     return wrangler(
@@ -120,10 +120,10 @@ async function main(args) {
       "Use dry-run, smoke, check, verify or sharing --list. Changes require provision, migrate, deploy, rollback or sharing followed by --development.",
     );
   }
-  if (action === "verify") return verify(developmentOrigin);
+  if (action === "verify") return verifyReaderOrigin(developmentOrigin);
   const binding = local.includes(action)
     ? { databaseId: crypto.randomUUID() }
-    : await resources(action);
+    : await resolveDevelopmentResources(action);
   if (action === "check" || action === "provision") return;
   const scratch = join(root, ".volatile");
   await mkdir(scratch, { recursive: true });

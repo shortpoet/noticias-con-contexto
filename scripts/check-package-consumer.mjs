@@ -44,8 +44,8 @@ try {
     ...archives,
   ]);
   await copyFile(
-    new URL("./consumer.ts", import.meta.url),
-    join(cwd, "consumer.ts"),
+    new URL("./package-consumer.ts", import.meta.url),
+    join(cwd, "package-consumer.ts"),
   );
   run(process.execPath, [
     compiler,
@@ -56,9 +56,9 @@ try {
     "es2022",
     "--lib",
     "es2022",
-    "consumer.ts",
+    "package-consumer.ts",
   ]);
-  run(process.execPath, ["consumer.js"]);
+  run(process.execPath, ["package-consumer.js"]);
   console.log(
     "Packed guides and contact verification type-check and run outside the workspace.",
   );

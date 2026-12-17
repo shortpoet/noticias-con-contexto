@@ -132,7 +132,7 @@ function sameCollection(stored: SharedCollection, expected: SharedCollection) {
   );
 }
 
-export async function publish(
+export async function publishSharedCollection(
   account: SharingAccount,
   roster: Roster,
   identity: UnlockedIdentity,
@@ -183,7 +183,7 @@ export async function publish(
     throw new Error("Unexpected saved collection");
 }
 
-export async function readShared(
+export async function readSharedCollection(
   account: SharingAccount,
   roster: Roster,
   identity: UnlockedIdentity,

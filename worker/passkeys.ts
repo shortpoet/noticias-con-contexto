@@ -66,7 +66,7 @@ export async function cookieDigest(request: Request, name = sessionCookie) {
   return digest(entry.slice(name.length + 1));
 }
 
-export async function begin(env: Env, ceremony: Ceremony) {
+export async function beginPasskeyCeremony(env: Env, ceremony: Ceremony) {
   const rpID = new URL(env.APP_ORIGIN).hostname;
   const options =
     ceremony === "register"
@@ -176,7 +176,7 @@ async function login(db: Database, proof: Proof, body: unknown) {
   return requireValue(row, 401).id;
 }
 
-export async function finish(
+export async function finishPasskeyCeremony(
   env: Env,
   request: Request,
   ceremony: Ceremony,

@@ -53,7 +53,7 @@ async function checkHostname(request, account, zone) {
   return false;
 }
 
-export async function resources(action) {
+export async function resolveDevelopmentResources(action) {
   const selected = identifier.safeParse(process.env.NOTICIAS_DEV_ACCOUNT_ID);
   if (!selected.success)
     throw new Error(

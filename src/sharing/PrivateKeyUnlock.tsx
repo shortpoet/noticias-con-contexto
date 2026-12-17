@@ -177,7 +177,7 @@ function Exchange({
   );
 }
 
-export default function KeyManager(props: Props) {
+export default function PrivateKeyUnlock(props: Props) {
   const es = props.lang === "es";
   const [identity, setIdentity] = useState<UnlockedIdentity | null>(null);
   const [key, setKey] = useState(storedKey);

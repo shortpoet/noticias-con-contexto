@@ -25,7 +25,7 @@ import {
   acceptInvite,
 } from "./permissions";
 
-export async function current(db: Database, token: string | null) {
+export async function currentSession(db: Database, token: string | null) {
   if (!token) return json(null);
   const user = await db
     .prepare(
@@ -193,7 +193,7 @@ async function save(db: Database, token: string, id: string, body: unknown) {
   );
 }
 
-export async function privateApi(
+export async function routeSignedInRequest(
   db: Database,
   token: string,
   path: string,

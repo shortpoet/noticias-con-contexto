@@ -88,7 +88,7 @@ export function parseFeed(source, input, refreshTime) {
   return [...rows.values()].sort(newest);
 }
 
-export function update(previous, feeds, refreshed) {
+export function updateHeadlines(previous, feeds, refreshed) {
   const entries = new Map(previous.map((item) => [item.id, item]));
   const refreshTime = Date.parse(refreshed);
   const results = Object.keys(publishers).map((source) => {

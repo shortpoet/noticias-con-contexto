@@ -6,7 +6,7 @@ import target from "./target.json" with { type: "json" };
 
 export const localOrigin = "http://127.0.0.1:" + target.smokePort;
 
-export async function verify(origin) {
+export async function verifyReaderOrigin(origin) {
   async function get(path, status = 200) {
     const response = await fetch(origin + path, { redirect: "error" });
     assert.equal(response.status, status, path);
@@ -42,7 +42,7 @@ export async function verify(origin) {
   );
 }
 
-export async function smoke(cli, options, config, persistence) {
+export async function smokeLocalWorker(cli, options, config, persistence) {
   const worker = fork(
     cli,
     [
@@ -75,7 +75,7 @@ export async function smoke(cli, options, config, persistence) {
     const ready = JSON.parse(message);
     assert.equal(ready.event, "DEV_SERVER_READY");
     assert.equal(ready.port, target.smokePort);
-    await verify(localOrigin);
+    await verifyReaderOrigin(localOrigin);
   } finally {
     worker.kill();
     await exit;

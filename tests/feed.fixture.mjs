@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { update } from "../scripts/feed.mjs";
+import { updateHeadlines } from "../scripts/feed.mjs";
 
 test("RSS refresh retains stable selections, deduplicates links and rejects invalid editions", () => {
   const channel = (items) =>
@@ -28,7 +28,7 @@ test("RSS refresh retains stable selections, deduplicates links and rejects inva
     "Global Voices": channel(voices),
   };
   const now = "2026-12-12T00:00:00.000Z";
-  const first = update([], feeds, now);
+  const first = updateHeadlines([], feeds, now);
   assert.equal(first.entries.length, 2);
   assert.equal(first.entries[0].title, "Prueba & lectura");
   assert.equal(first.entries[0].published, "2026-12-11T11:00:00.000Z");
@@ -45,8 +45,8 @@ test("RSS refresh retains stable selections, deduplicates links and rejects inva
         voices,
     ),
   };
-  assert.deepEqual(update([], mixed, now), first);
-  const next = update(
+  assert.deepEqual(updateHeadlines([], mixed, now), first);
+  const next = updateHeadlines(
     first.entries,
     { ...feeds, SINC: channel(sinc.replace("ejemplo", "otro")) },
     now,
@@ -65,7 +65,7 @@ test("RSS refresh retains stable selections, deduplicates links and rejects inva
     channel(sinc.replace("2026", "2025")),
   ]) {
     assert.throws(() =>
-      update(first.entries, { ...feeds, SINC: invalid }, now),
+      updateHeadlines(first.entries, { ...feeds, SINC: invalid }, now),
     );
   }
 });
